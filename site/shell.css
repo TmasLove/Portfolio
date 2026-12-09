@@ -177,17 +177,45 @@ canvas.meme-canvas{border:1px solid var(--border);border-radius:10px;background:
 .meme-tools .file-btn{grid-row:span 2;align-self:stretch;justify-content:center;cursor:pointer}
 .meme-size{width:74px}
 
-/* brick breaker: the 2015 board, centred */
+/* brick breaker v2: the board fills its host; cards for menu, pause and results */
 .game-host{height:100%;display:flex;align-items:center;justify-content:center;background:#0F2A2E;padding:12px}
-.brick{position:relative;width:100%;max-width:700px}
-.brick-canvas{display:block;width:100%;height:auto;border:3px solid #C6D3EC;box-sizing:border-box;background:#0F2A2E;touch-action:none;outline:none}
-.brick-ui{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:rgba(15,42,46,.78)}
-.brick-menu{width:260px;border:2px solid #fff;text-align:center;padding:12px 10px}
-.brick-menu p{color:#fff;margin:0 0 4px;font-size:.9rem}
-.brick .how{color:#C6D3EC}
-.brick-btn{background:#0F2A2E;padding:5px 18px;border-radius:2px;border:1px solid #C6D3EC;cursor:pointer;min-height:36px}
-.brick-btn:hover .how{color:#fff}
-.brick-btn p{margin:0}
+.bb{position:relative;flex:1;align-self:stretch;min-height:280px;border-radius:14px;overflow:hidden;background:#081B1E;font-family:"Space Grotesk",system-ui,-apple-system,sans-serif}
+.bb-canvas{position:absolute;display:block;touch-action:none;outline:none;border-radius:14px}
+.bb-pause{position:absolute;top:8px;right:8px;width:34px;height:34px;border-radius:10px;border:1px solid rgba(198,211,236,.25);background:rgba(8,27,30,.6);display:flex;align-items:center;justify-content:center;gap:4px;cursor:pointer;z-index:2}
+.bb-pause span{width:3px;height:12px;border-radius:2px;background:#C6D3EC}
+.bb-pause:hover{border-color:#C6D3EC}
+.bb-ui{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(8,27,30,.55);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);z-index:3;overflow:auto}
+.bb-ui[hidden]{display:none}
+.bb-card{width:100%;max-width:340px;margin:auto;background:rgba(15,42,46,.94);border:1px solid rgba(198,211,236,.22);border-radius:16px;padding:20px 20px 18px;color:#E6EDF8;box-shadow:0 18px 50px rgba(0,0,0,.4)}
+.bb-card .bb-title{margin:0 0 10px;font-size:1.35rem;font-weight:700;letter-spacing:-.01em;color:#fff;line-height:1.2}
+.bb-card p{margin:0 0 10px;font-size:.88rem;line-height:1.45;color:#C6D3EC}
+.bb-card strong,.bb-card b{color:#fff}
+.bb-row{display:flex;align-items:center;gap:10px;margin:12px 0 6px}
+.bb-label{width:74px;flex:none;font-size:.8rem;font-weight:600;color:#C6D3EC}
+.bb-seg{display:flex;flex:1;background:rgba(8,27,30,.7);border:1px solid rgba(198,211,236,.2);border-radius:10px;padding:3px;gap:3px}
+.bb-seg button{flex:1;min-height:32px;border:0;border-radius:8px;background:none;color:#C6D3EC;font:600 .82rem/1 inherit;cursor:pointer}
+.bb-seg button[aria-pressed="true"]{background:#C6D3EC;color:#0F2A2E}
+.bb-toggle{min-width:52px;min-height:32px;border-radius:8px;border:1px solid rgba(198,211,236,.3);background:none;color:#fff;font:600 .82rem/1 inherit;cursor:pointer}
+.bb-toggle[aria-pressed="true"]{background:#62CB83;border-color:#62CB83;color:#0F2A2E}
+.bb-vol{flex:1;accent-color:#62CB83;min-width:0}
+.bb-note{font-size:.78rem!important;margin:0 0 4px 84px!important;color:rgba(198,211,236,.75)!important}
+.bb-actions{display:flex;gap:8px;margin-top:16px}
+.bb-btn{flex:1;min-height:42px;border-radius:10px;border:1px solid rgba(198,211,236,.35);background:none;color:#fff;font:600 .92rem/1 inherit;cursor:pointer}
+.bb-btn:hover{border-color:#C6D3EC}
+.bb-primary{background:#62CB83;border-color:#62CB83;color:#0F2A2E}
+.bb-primary:hover{background:#6ECF9E}
+.bb-best{margin:12px 0 0!important;text-align:center;font-size:.82rem!important}
+.bb-score b{font-size:1.2rem}
+.bb-new{color:#62CB83;font-weight:600}
+.bb-post{display:flex;gap:8px;margin-top:12px!important}
+.bb-post .bb-btn{flex:none;padding:0 14px;min-height:38px}
+.bb-name{flex:1;min-width:0;min-height:38px;background:rgba(8,27,30,.7);color:#fff;border:1px solid rgba(198,211,236,.3);border-radius:10px;padding:0 10px;font:600 .9rem inherit;text-transform:uppercase}
+.bb-msg{min-height:1.2em;font-size:.82rem!important}
+.bb-board{max-height:260px;overflow:auto}
+.bb-board ol{margin:0;padding:0;list-style:none;counter-reset:r}
+.bb-board li{display:flex;gap:10px;align-items:baseline;padding:6px 2px;border-bottom:1px solid rgba(198,211,236,.12);font-size:.9rem;counter-increment:r}
+.bb-board li::before{content:counter(r);width:18px;color:rgba(198,211,236,.6);font-size:.78rem}
+.bb-board li b{flex:1}.bb-board li span{color:#fff;font-weight:600}.bb-board li small{color:rgba(198,211,236,.7);width:26px;text-align:right}
 
 /* spotlight */
 .spotlight{position:fixed;inset:0;background:rgba(10,8,20,.35);backdrop-filter:blur(4px);display:flex;align-items:flex-start;justify-content:center;padding-top:14vh;z-index:2000}
@@ -509,12 +537,6 @@ html.dark .gb-sort button.on{background:rgba(255,255,255,.14)}
 .dock-icon .sq{will-change:transform}
 .dock-icon .sq.bounce{animation:dockBounce .46s cubic-bezier(.34,1.4,.5,1)}
 
-.brick-menu p{margin:0 0 6px}
-.brick-post{display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:8px}
-.brick-name{width:110px;background:#0F2A2E;color:#fff;border:1px solid #C6D3EC;border-radius:2px;padding:5px 8px;font:inherit;text-transform:uppercase}
-.brick-msg{color:#C6D3EC;font-size:.85rem}
-.brick-board{background:rgba(15,42,46,.92);border:2px solid #fff;padding:10px 16px;width:260px;text-align:left;color:#fff;font-size:.9rem;max-height:240px;overflow:auto}
-.brick-board ol{margin:6px 0 0;padding-left:22px}.brick-board li{margin:2px 0}.brick-board small{color:#C6D3EC;margin-left:6px}
 
 /* phone: Safari sizes <button> tiles by its own rules: lay them out as blocks with the row height reserved */
 @media (max-width:768px){
@@ -621,3 +643,4 @@ html.dark .tag.sales{background:rgba(0,224,198,.15);color:#6FE3CE;box-shadow:ins
 html.dark .badge.live{background:rgba(0,224,198,.14);color:#6FE3CE;box-shadow:inset 0 0 0 1px rgba(0,224,198,.30)}
 html.dark .chip.biz{background:rgba(0,224,198,.14);color:#6FE3CE;box-shadow:inset 0 0 0 1px rgba(0,224,198,.28)}
 html.dark .chip.learn{background:rgba(242,176,122,.16);color:#F2C79A;box-shadow:inset 0 0 0 1px rgba(242,176,122,.32)}
+.bb-btn:focus-visible,.bb-seg button:focus-visible,.bb-toggle:focus-visible,.bb-pause:focus-visible{outline:2px solid #C6D3EC;outline-offset:2px}
