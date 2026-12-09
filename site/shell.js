@@ -377,7 +377,7 @@ function wireContact(body){
    the page has finished, when the browser is idle. A game tapped before then starts the load right away and
    opens as soon as its script has arrived. async=false keeps them in this order (paint.js needs trace.js,
    cycles.js needs cycles3d.js). */
-var GAME_SCRIPTS=['/trace.js?v=20261001a','/paint.js?v=20261001a','/brick.js?v=20261209b','/cycles3d.js?v=20261001a','/cycles.js?v=20261001a','/meme.js?v=20261001a','/lr.js?v=20261001a'];
+var GAME_SCRIPTS=['/trace.js?v=20261001a','/paint.js?v=20261001a','/brick.js?v=20261209c','/cycles3d.js?v=20261001a','/cycles.js?v=20261001a','/meme.js?v=20261001a','/lr.js?v=20261001a'];
 var scriptsReady=false,scriptsStarted=false,scriptsWaiting=[];
 function loadScripts(){
   if(scriptsStarted)return;scriptsStarted=true;
@@ -456,7 +456,7 @@ function openMusic(){var w=createWindow('music','Music',{w:720,h:560,dockKey:'mu
 function openPaint(){var w=createWindow('paint','Paint',{w:900,h:620,dockKey:'paint',appName:'Paint'});var d=document.createElement('div');d.className='page';w.body.appendChild(d);window.initPaint(d)}
 function openArena(){var w=createWindow('arena','Armagetron',{w:1000,h:720,dockKey:'arena',appName:'Armagetron',minW:520,minH:420});var f=document.createElement('iframe');f.src='/arena/';f.title='Armagetron';f.setAttribute('allow','autoplay');f.style.cssText='width:100%;height:100%;border:0;background:#000;display:block';w.body.appendChild(f);w.body.style.padding='0';setTimeout(function(){try{f.contentWindow.focus()}catch(e){}},300)}
 function openCycles(){var w=createWindow('cycles','Lightwall',{w:940,h:760,dockKey:'cycles',appName:'Lightwall',minW:480,minH:400});var d=document.createElement('div');d.className='game-host cyc-host';w.body.appendChild(d);var g=window.initCycles(d);w.onclose=function(){g&&g.stop()}}
-function openBrick(){var w=createWindow('brick','Brick Breaker',{w:740,h:620,dockKey:'brick',appName:'Brick Breaker',minW:420,minH:360});var d=document.createElement('div');d.className='game-host';w.body.appendChild(d);var g=window.initBrick(d);w.onclose=function(){g&&g.stop()}}
+function openBrick(){var w=createWindow('brick','Brick Breaker',{w:860,h:710,dockKey:'brick',appName:'Brick Breaker',minW:420,minH:360});var d=document.createElement('div');d.className='game-host';w.body.appendChild(d);var g=window.initBrick(d);w.onclose=function(){g&&g.stop()}}
 function openMeme(){var w=createWindow('meme','Meme Maker',{w:940,h:640,dockKey:'meme',appName:'Meme Maker'});var d=document.createElement('div');d.className='page';w.body.appendChild(d);window.initMeme(d)}
 
 /* Terminal: type help */
