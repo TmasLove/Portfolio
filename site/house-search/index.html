@@ -98,18 +98,15 @@
   /* Cards */
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px; padding: 20px 0 56px; }
   .card { position: relative; display: flex; flex-direction: column; background: linear-gradient(rgba(255,255,255,.86), rgba(255,255,255,.6)); border: 1px solid var(--border); border-radius: var(--r-card); overflow: hidden; transition: transform .14s, box-shadow .14s, border-color .14s; }
-  .card:hover { transform: translateY(-2px); border-color: var(--border-strong); box-shadow: var(--lift); }
   .card.gone { opacity: .55; }
   .card.fav { border-color: rgba(74, 84, 220, .55); }
   .photo { position: relative; aspect-ratio: 3 / 2; background: var(--surface-1); overflow: hidden; }
   .photo img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .4s ease-out; }
-  .card:hover .photo img { transform: scale(1.03); }
   .photo .nophoto { position: absolute; inset: 0; display: grid; place-items: center; color: var(--text-3); font-size: 13px; }
   .ribbons { position: absolute; left: 10px; top: 10px; display: flex; gap: 6px; }
   .ribbon { font-size: 12px; font-weight: 600; padding: 4px 9px; border-radius: var(--r-chip); background: rgba(22, 22, 22, .78); color: #fff; backdrop-filter: blur(6px); }
   .ribbon.cut { background: var(--good); }
   .heart { position: absolute; right: 8px; top: 8px; width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .88); cursor: pointer; transition: transform .14s, background .14s; }
-  .heart:hover { transform: scale(1.06); background: #fff; }
   .heart svg { width: 20px; height: 20px; fill: none; stroke: var(--text); stroke-width: 1.8; }
   .heart[aria-pressed="true"] svg { fill: var(--accent); stroke: var(--accent); }
   .body { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px 16px; flex: 1; }
@@ -188,7 +185,22 @@
 
   [hidden] { display: none !important; }
 
+  @media (hover: hover) {
+    .card:hover { transform: translateY(-2px); border-color: var(--border-strong); box-shadow: var(--lift); }
+    .card:hover .photo img { transform: scale(1.03); }
+    .heart:hover { transform: scale(1.06); background: #fff; }
+  }
   @media (max-width: 760px) {
+    /* iPhone Safari zooms the page when you tap a form control with text under 16px. */
+    .field, .field select, .input, .toggle, .pill { font-size: 16px; }
+    /* Finger-sized tap targets */
+    .field, .toggle, .pill, .x { min-height: 44px; }
+    /* The dropdown fills the pill's full height, so a tap anywhere on the value opens it. */
+    .field select { align-self: stretch; min-height: 42px; }
+    /* Taller tap area on the name link without moving the header. */
+    .home { padding: 10px 0; margin: -10px 0; }
+    .linkbtn { min-height: 44px; padding: 0 8px; }
+    .links a { min-height: 44px; }
     .wrap { padding: 0 16px; }
     .hero { padding-top: 24px; }
     .run { align-items: stretch; width: 100%; }
@@ -222,7 +234,7 @@
     <div class="lockicon"><svg viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg></div>
     <h2>This page is private</h2>
     <p>Enter the access code to see the house list.</p>
-    <input class="codeinput" id="code" type="password" inputmode="text" autocomplete="off" aria-label="Access code" required>
+    <input class="codeinput" id="code" type="password" inputmode="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="Access code" required>
     <label class="remember"><input type="checkbox" id="rememberme" checked> Remember on this device</label>
     <button class="btn primary" id="unlock" type="submit">Unlock</button>
     <p class="err" id="lockerr" role="alert"></p>
