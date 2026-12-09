@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="en" data-mode="hosted">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>House search</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Archivo:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* Tokens copied from tommyroldan.com/styles.css so this page reads as part of the site. */
+  :root {
+    --canvas: #FAF9F6;
+    --surface-1: #F4F2ED;              /* wells: filter bar inputs, photo placeholder */
+    --surface-2: #EDEAE2;              /* hover fills */
+    --surface-3: #E3DFD4;
+    --border: rgba(22, 22, 22, .10);
+    --border-strong: rgba(22, 22, 22, .18);
+    --text: #161616;
+    --text-2: rgba(22, 22, 22, .70);
+    --text-3: rgba(22, 22, 22, .56);   /* site uses .50; nudged so 13px labels pass 4.5:1 */
+    --accent: #4A54DC;                 /* fills, focus rings */
+    --accent-hover: #3F49CE;
+    --accent-text: #3B44BE;            /* small accent text, 6:1 on canvas */
+    --accent-soft: rgba(74, 84, 220, .08);
+    --mint: #00A88F;
+    /* Status tags: soft fill + dark text, each text color checked at 4.5:1 or better. */
+    --good-bg: rgba(0, 168, 143, .12);  --good: #00715C;
+    --warn-bg: rgba(242, 176, 122, .26); --warn: #87520A;
+    --bad-bg: rgba(255, 95, 87, .14);   --bad: #A3261B;
+    --font-display: "Space Grotesk", system-ui, sans-serif;
+    --font-body: "Archivo", system-ui, sans-serif;
+    --r-card: 12px;
+    --r-chip: 999px;
+    --lift: 0 12px 28px rgba(10, 8, 20, .14);
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--canvas); color: var(--text); font: 16px/1.5 var(--font-body); }
+  a { color: var(--accent-text); }
+  button, input, select { font: inherit; color: inherit; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 0 24px; }
+
+  /* Top bar, same pattern as the site's sub-pages */
+  .topbar { border-bottom: 1px solid var(--border); }
+  .topbar .wrap { display: flex; align-items: center; justify-content: space-between; height: 56px; }
+  .home { font-family: var(--font-display); font-weight: 500; color: var(--text-2); text-decoration: none; }
+  .home:hover { color: var(--text); }
+  .mode { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text-2); }
+  .mode svg { width: 14px; height: 14px; }
+  .linkbtn { background: none; border: 0; padding: 8px 4px; cursor: pointer; color: var(--text-2); font-size: 13px; text-decoration: underline; text-underline-offset: 3px; }
+  .linkbtn:hover { color: var(--text); }
+
+  /* Heading block */
+  .hero { padding: 36px 0 20px; display: flex; flex-wrap: wrap; gap: 20px 32px; align-items: flex-end; justify-content: space-between; }
+  h1 { font-family: var(--font-display); font-weight: 700; font-size: clamp(34px, 5vw, 48px); line-height: 1.05; letter-spacing: -0.025em; margin: 0 0 10px; }
+  .lede { margin: 0; max-width: 620px; color: var(--text-2); }
+  .run { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+  .run small { color: var(--text-3); font-size: 13px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 20px; border-radius: 10px; border: 1px solid var(--border-strong); background: #fff; cursor: pointer; font-weight: 600; transition: background .14s, transform .14s; }
+  .btn:hover { background: var(--surface-2); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn.primary:hover { background: var(--accent-hover); }
+  .btn:disabled { opacity: .65; cursor: default; }
+  .spinner { width: 14px; height: 14px; border: 2px solid rgba(255,255,255,.45); border-top-color: #fff; border-radius: 50%; animation: spin .8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Stat tiles: answer "how many, and how good" before the grid */
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .stat { background: linear-gradient(rgba(255,255,255,.72), rgba(255,255,255,.42)); border: 1px solid var(--border); border-radius: var(--r-card); padding: 14px 16px; }
+  .stat b { display: block; font-family: var(--font-display); font-size: 28px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; }
+  .stat span { font-size: 13px; color: var(--text-2); }
+
+  .sources { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; }
+  .chip { font-size: 13px; padding: 5px 12px; border-radius: var(--r-chip); border: 1px solid var(--border); background: #fff; color: var(--text-2); }
+  .chip.ok::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--mint); margin-right: 7px; vertical-align: 1px; }
+  .chip.bad { background: var(--bad-bg); border-color: transparent; color: var(--bad); }
+  .chip a { color: inherit; }
+  .fineprint { margin: 12px 0 0; font-size: 13px; color: var(--text-3); max-width: 820px; }
+
+  /* Filter bar: frosted like the site's .panel, sticks under the top while scrolling */
+  .filters { position: sticky; top: 0; z-index: 5; margin: 22px 0 0; padding: 10px 0; background: rgba(250, 249, 246, .82); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid transparent; transition: border-color .14s; }
+  .filters.stuck { border-bottom-color: var(--border); }
+  .filters .wrap { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .field { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 6px 0 12px; border-radius: var(--r-chip); border: 1px solid var(--border); background: #fff; font-size: 14px; color: var(--text-2); }
+  .field select { border: 0; background: transparent; padding: 8px 4px; font-weight: 600; color: var(--text); cursor: pointer; }
+  .toggle { position: relative; display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border-radius: var(--r-chip); border: 1px solid var(--border); background: #fff; font-size: 14px; cursor: pointer; user-select: none; transition: background .14s, border-color .14s, color .14s; }
+  .toggle input { position: absolute; opacity: 0; pointer-events: none; }
+  .toggle:hover { border-color: var(--border-strong); }
+  .toggle:has(input:checked) { background: var(--accent-soft); border-color: rgba(74, 84, 220, .45); color: var(--accent-text); font-weight: 600; }
+  .toggle:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .count { margin-left: auto; font-size: 14px; color: var(--text-3); }
+
+  /* Cards */
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px; padding: 20px 0 56px; }
+  .card { position: relative; display: flex; flex-direction: column; background: linear-gradient(rgba(255,255,255,.86), rgba(255,255,255,.6)); border: 1px solid var(--border); border-radius: var(--r-card); overflow: hidden; transition: transform .14s, box-shadow .14s, border-color .14s; }
+  .card:hover { transform: translateY(-2px); border-color: var(--border-strong); box-shadow: var(--lift); }
+  .card.gone { opacity: .55; }
+  .card.fav { border-color: rgba(74, 84, 220, .55); }
+  .photo { position: relative; aspect-ratio: 3 / 2; background: var(--surface-1); overflow: hidden; }
+  .photo img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .4s ease-out; }
+  .card:hover .photo img { transform: scale(1.03); }
+  .photo .nophoto { position: absolute; inset: 0; display: grid; place-items: center; color: var(--text-3); font-size: 13px; }
+  .ribbons { position: absolute; left: 10px; top: 10px; display: flex; gap: 6px; }
+  .ribbon { font-size: 12px; font-weight: 600; padding: 4px 9px; border-radius: var(--r-chip); background: rgba(22, 22, 22, .78); color: #fff; backdrop-filter: blur(6px); }
+  .ribbon.cut { background: var(--good); }
+  .heart { position: absolute; right: 8px; top: 8px; width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .88); cursor: pointer; transition: transform .14s, background .14s; }
+  .heart:hover { transform: scale(1.06); background: #fff; }
+  .heart svg { width: 20px; height: 20px; fill: none; stroke: var(--text); stroke-width: 1.8; }
+  .heart[aria-pressed="true"] svg { fill: var(--accent); stroke: var(--accent); }
+  .body { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px 16px; flex: 1; }
+  .price { font-family: var(--font-display); font-size: 26px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; }
+  .price small { font-family: var(--font-body); font-size: 13px; font-weight: 400; color: var(--text-3); letter-spacing: 0; margin-left: 6px; }
+  .was { font-size: 13px; color: var(--good); font-weight: 600; }
+  .facts { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 14px; color: var(--text-2); }
+  .facts b { color: var(--text); font-weight: 600; }
+  .addr { font-weight: 600; line-height: 1.35; }
+  .addr span { display: block; font-weight: 400; font-size: 14px; color: var(--text-2); }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tag { font-size: 12.5px; font-weight: 500; padding: 3px 9px; border-radius: var(--r-chip); background: var(--surface-1); color: var(--text-2); }
+  .tag.good { background: var(--good-bg); color: var(--good); }
+  .tag.warn { background: var(--warn-bg); color: var(--warn); }
+  .tag.bad { background: var(--bad-bg); color: var(--bad); }
+  .tag.info { background: var(--accent-soft); color: var(--accent-text); }
+  .foot { margin-top: auto; padding-top: 10px; border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .links { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+  .links a { display: inline-flex; align-items: center; min-height: 36px; font-size: 14px; font-weight: 600; text-decoration: none; }
+  .links a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .empty { grid-column: 1 / -1; text-align: center; color: var(--text-2); padding: 72px 20px; border: 1px dashed var(--border-strong); border-radius: var(--r-card); }
+
+  /* Lock screen (hosted copy only) */
+  .lock { min-height: calc(100vh - 57px); display: grid; place-items: center; padding: 24px; }
+  .lockcard { width: 100%; max-width: 380px; background: linear-gradient(rgba(255,255,255,.86), rgba(255,255,255,.6)); border: 1px solid var(--border); border-radius: 14px; padding: 28px 24px; box-shadow: var(--lift); }
+  .lockcard h2 { font-family: var(--font-display); font-size: 26px; letter-spacing: -0.02em; margin: 14px 0 6px; }
+  .lockcard p { margin: 0 0 18px; color: var(--text-2); font-size: 15px; }
+  .lockicon { width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; background: var(--accent-soft); }
+  .lockicon svg { width: 20px; height: 20px; stroke: var(--accent-text); fill: none; stroke-width: 1.8; }
+  .codeinput { width: 100%; min-height: 48px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--border-strong); background: #fff; font-size: 18px; letter-spacing: .12em; }
+  .remember { display: flex; align-items: center; gap: 8px; margin: 12px 0 16px; font-size: 14px; color: var(--text-2); min-height: 32px; }
+  .remember input { width: 18px; height: 18px; accent-color: var(--accent); }
+  .lockcard .btn { width: 100%; }
+  .err { min-height: 20px; margin: 10px 0 0; color: var(--bad); font-size: 14px; }
+
+  [hidden] { display: none !important; }
+
+  @media (max-width: 760px) {
+    .wrap { padding: 0 16px; }
+    .hero { padding-top: 24px; }
+    .run { align-items: stretch; width: 100%; }
+    .run .btn { width: 100%; }
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    /* One swipeable row, so the sticky bar stays one row tall on a phone. */
+    .filters .wrap { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+      mask-image: linear-gradient(90deg, #000 88%, transparent); -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent); }
+    .filters .wrap::-webkit-scrollbar { display: none; }
+    .filters .wrap > * { flex: none; }
+    .count { display: none; }   /* the "match your filters" tile already shows it */
+    .grid { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; animation: none !important; }
+    .card:hover, .heart:hover { transform: none; }
+    .card:hover .photo img { transform: none; }
+  }
+</style>
+</head>
+<body>
+<div class="topbar"><div class="wrap">
+  <a class="home" href="/">Tommy Roldan</a>
+  <span class="mode" id="mode"></span>
+</div></div>
+
+<section class="lock" id="lock" hidden>
+  <form class="lockcard" id="lockform" autocomplete="off">
+    <div class="lockicon"><svg viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg></div>
+    <h2>This page is private</h2>
+    <p>Enter the access code to see the house list.</p>
+    <input class="codeinput" id="code" type="password" inputmode="text" autocomplete="off" aria-label="Access code" required>
+    <label class="remember"><input type="checkbox" id="rememberme" checked> Remember on this device</label>
+    <button class="btn primary" id="unlock" type="submit">Unlock</button>
+    <p class="err" id="lockerr" role="alert"></p>
+  </form>
+</section>
+
+<div id="app" hidden>
+  <div class="wrap">
+    <section class="hero">
+      <div>
+        <h1>House search</h1>
+        <p class="lede">Houses and townhomes for sale in North Miami, Miami Shores, Biscayne Park, El Portal and the Upper Eastside. $600k or less, no HOA.</p>
+      </div>
+      <div class="run">
+        <button class="btn primary" id="go" hidden>Search now</button>
+        <small id="last">Not searched yet</small>
+      </div>
+    </section>
+    <section class="stats" aria-label="Summary of what the filters show">
+      <div class="stat"><b id="s-count">0</b><span>match your filters</span></div>
+      <div class="stat"><b id="s-nohoa">0</b><span>confirm no HOA</span></div>
+      <div class="stat"><b id="s-east">0</b><span>east of I-95</span></div>
+      <div class="stat"><b id="s-low">-</b><span>lowest price</span></div>
+    </section>
+    <div class="sources" id="sources"></div>
+    <p class="fineprint">Houses with any HOA fee are left out. "HOA unknown" means the listing doesn't say, so ask before you get serious. Prices on auctions are the site's estimated value, not a final price. Check every listing on the original site before acting on it.</p>
+  </div>
+
+  <div class="filters" id="filters"><div class="wrap">
+    <label class="field">Beds <select id="beds"><option value="0">Any</option><option value="2">2+</option><option value="3" selected>3+</option><option value="4">4+</option></select></label>
+    <label class="field">Baths <select id="baths"><option value="0">Any</option><option value="1">1+</option><option value="1.5">1.5+</option><option value="2" selected>2+</option><option value="3">3+</option></select></label>
+    <label class="field">Type <select id="kind"><option value="">All</option><option value="house">Houses</option><option value="townhome">Townhomes</option></select></label>
+    <label class="field">Sale <select id="sale"><option value="">All</option><option value="regular">Regular</option><option value="auction">Auctions</option></select></label>
+    <label class="toggle"><input type="checkbox" id="east">East of I-95</label>
+    <label class="toggle"><input type="checkbox" id="nohoa">No HOA confirmed</label>
+    <label class="toggle"><input type="checkbox" id="favs">Favorites</label>
+    <label class="toggle"><input type="checkbox" id="hidden">Show hidden</label>
+    <label class="toggle"><input type="checkbox" id="gone">Show sold or removed</label>
+    <label class="field">Sort <select id="sort"><option value="price">Price, low to high</option><option value="new">Newest first</option><option value="auction">Auction date</option></select></label>
+    <span class="count" id="count"></span>
+  </div></div>
+
+  <main class="wrap"><div class="grid" id="list"></div></main>
+</div>
+
+<script>
+const HOSTED = document.documentElement.dataset.mode === "hosted";
+const $ = (id) => document.getElementById(id);
+const money = (n) => n == null ? null : "$" + Math.round(n).toLocaleString("en-US");
+const SOURCE_NAMES = { realtor: "Realtor.com", auction_com: "Auction.com" };
+const SALE = { bank_owned: "Bank-owned auction", foreclosure: "Foreclosure auction", auction_other: "Auction" };
+const PAY = { financing: ["Financing allowed", "good"], cash_only: ["Cash only", "bad"], unknown: ["Payment terms unknown", "warn"] };
+const FILTER_IDS = ["beds", "baths", "kind", "sale", "east", "nohoa", "favs", "hidden", "gone", "sort"];
+let houses = [];
+
+/* ---------- small helpers ---------- */
+function el(tag, attrs = {}, ...kids) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v == null || v === false) continue;
+    if (k === "class") node.className = v;
+    else if (k.startsWith("on")) node.addEventListener(k.slice(2), v);
+    else node.setAttribute(k, v === true ? "" : v);
+  }
+  for (const kid of kids.flat()) if (kid != null && kid !== false) node.append(kid);
+  return node;
+}
+function svg(markup) { const t = document.createElement("template"); t.innerHTML = markup.trim(); return t.content.firstChild; }
+const tag = (text, kind = "") => el("span", { class: "tag " + kind }, text);
+const safeUrl = (u) => /^https:\/\//.test(u || "") ? u : null;
+const when = (iso) => iso ? new Date(iso).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : "";
+const day = (iso) => iso ? new Date(iso + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" }) : "";
+const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>';
+const LOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>';
+
+/* ---------- data: local server or the encrypted file on tommyroldan.com ---------- */
+const local = {
+  async houses() { return (await fetch("/api/houses")).json(); },
+  async status() { return (await fetch("/api/status")).json(); },
+  async flag(h, flag, value) {
+    await fetch("/api/flag", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ key: h.key, flag, value }) });
+  },
+};
+
+const hosted = {
+  data: null,
+  flags() { try { return JSON.parse(localStorage.getItem("house-search-flags") || "{}"); } catch (e) { return {}; } },
+  async houses() {
+    const flags = this.flags();
+    return this.data.houses.map((h) => ({ ...h, favorite: !!flags[h.key]?.favorite, hidden: !!flags[h.key]?.hidden }));
+  },
+  async status() { return { running: false, last: this.data.status, published_at: this.data.published_at }; },
+  async flag(h, flag, value) {
+    const flags = this.flags();
+    flags[h.key] = { ...(flags[h.key] || {}), [flag]: value };
+    localStorage.setItem("house-search-flags", JSON.stringify(flags));
+  },
+};
+const source = HOSTED ? hosted : local;
+
+async function decrypt(blob, code) {
+  const bytes = (b64) => Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(code), "PBKDF2", false, ["deriveKey"]);
+  const key = await crypto.subtle.deriveKey({ name: "PBKDF2", salt: bytes(blob.salt), iterations: blob.iter, hash: "SHA-256" },
+    base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+  const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: bytes(blob.iv) }, key, bytes(blob.ct));
+  return JSON.parse(new TextDecoder().decode(plain));
+}
+
+/* ---------- rendering ---------- */
+function card(h) {
+  const photo = safeUrl(h.photo);
+  const basis = { list: "list price", estimate: "estimated value" }[h.price_basis] || "";
+  const facts = [
+    h.beds != null && el("span", {}, el("b", {}, String(h.beds)), " bd"),
+    h.baths != null && el("span", {}, el("b", {}, String(h.baths)), " ba"),
+    h.sqft && el("span", {}, el("b", {}, h.sqft.toLocaleString("en-US")), " sq ft"),
+    h.year_built && el("span", {}, "built ", el("b", {}, String(h.year_built))),
+  ];
+  const tags = [];
+  tags.push(h.hoa === "none" ? tag("No HOA", "good") : tag("HOA unknown", "warn"));
+  if (h.side) tags.push(tag(h.side === "east" ? "East of I-95" : "West of I-95", h.side === "east" ? "info" : ""));
+  tags.push(tag(h.kind === "townhome" ? "Townhome" : "House"));
+  if (h.sale_type !== "regular") {
+    tags.push(tag(SALE[h.sale_type] + (h.auction_date ? ", " + day(h.auction_date) : ""), "info"));
+    const [text, kind] = PAY[h.payment] || PAY.unknown;
+    tags.push(tag(text, kind));
+    if (h.interior_access === false) tags.push(tag("No inside viewing"));
+  }
+  if (h.gone) tags.push(tag("Sold or removed", "bad"));
+  const links = Object.entries(h.links || {}).map(([src, url]) => safeUrl(url) &&
+    el("a", { href: url, target: "_blank", rel: "noopener noreferrer" }, "View on " + (SOURCE_NAMES[src] || src)));
+  const street = (h.street || "").trim() || "Address not shown on listing";
+
+  const heart = el("button", { class: "heart", "aria-pressed": String(!!h.favorite), "aria-label": (h.favorite ? "Remove from" : "Add to") + " favorites: " + street,
+    onclick: () => setFlag(h, "favorite", !h.favorite) });
+  heart.append(svg(HEART));
+
+  return el("article", { class: "card" + (h.gone ? " gone" : "") + (h.favorite ? " fav" : "") },
+    el("div", { class: "photo" },
+      photo ? el("img", { src: photo, alt: "Photo of " + street, loading: "lazy", decoding: "async", referrerpolicy: "no-referrer" })
+            : el("div", { class: "nophoto" }, "No photo"),
+      el("div", { class: "ribbons" }, h.new && el("span", { class: "ribbon" }, "New"), h.price_cut && el("span", { class: "ribbon cut" }, "Price cut")),
+      heart),
+    el("div", { class: "body" },
+      el("div", {},
+        el("div", { class: "price" }, money(h.price) || "No price yet", basis && el("small", {}, basis)),
+        h.price_cut && h.previous_price && el("div", { class: "was" }, "Down from " + money(h.previous_price))),
+      el("div", { class: "facts" }, facts),
+      el("div", { class: "addr" }, street, el("span", {}, `${h.area || h.city}, FL ${h.zip}`)),
+      el("div", { class: "tags" }, tags),
+      el("div", { class: "foot" },
+        el("div", { class: "links" }, links),
+        el("button", { class: "linkbtn", onclick: () => setFlag(h, "hidden", !h.hidden) }, h.hidden ? "Unhide" : "Hide"))));
+}
+
+function currentFilters() {
+  return { beds: Number($("beds").value), baths: Number($("baths").value), kind: $("kind").value, sale: $("sale").value,
+    east: $("east").checked, nohoa: $("nohoa").checked, favs: $("favs").checked, hidden: $("hidden").checked,
+    gone: $("gone").checked, sort: $("sort").value };
+}
+
+function render() {
+  const f = currentFilters();
+  saveFilters();
+  const enough = (value, min) => !min || (value != null && value >= min);   // blank beds/baths fail a minimum
+  const shown = houses.filter((h) =>
+    enough(h.beds, f.beds) && enough(h.baths, f.baths) && (!f.kind || h.kind === f.kind) &&
+    (!f.sale || (f.sale === "regular" ? h.sale_type === "regular" : h.sale_type !== "regular")) &&
+    (!f.east || h.side === "east") && (!f.nohoa || h.hoa === "none") && (!f.favs || h.favorite) &&
+    (f.hidden || !h.hidden) && (f.gone || !h.gone));
+  const big = Number.MAX_SAFE_INTEGER;
+  const sorters = {
+    price: (a, b) => (a.price ?? big) - (b.price ?? big),
+    new: (a, b) => (b.first_seen || "").localeCompare(a.first_seen || "") || (a.price ?? big) - (b.price ?? big),
+    auction: (a, b) => (a.auction_date || "9999").localeCompare(b.auction_date || "9999"),
+  };
+  shown.sort(sorters[f.sort]);
+
+  const prices = shown.map((h) => h.price).filter((p) => p != null);
+  $("s-count").textContent = shown.length;
+  $("s-nohoa").textContent = shown.filter((h) => h.hoa === "none").length;
+  $("s-east").textContent = shown.filter((h) => h.side === "east").length;
+  $("s-low").textContent = prices.length ? money(Math.min(...prices)) : "-";
+  $("count").textContent = `Showing ${shown.length} of ${houses.length}`;
+  $("list").replaceChildren(...(shown.length ? shown.map(card)
+    : [el("div", { class: "empty" }, houses.length ? "Nothing matches these filters. Try loosening beds, baths or the toggles." : (HOSTED ? "No listings published yet." : "No houses yet. Press Search now."))]));
+}
+
+function renderStatus(s) {
+  const last = s.last;
+  if (HOSTED) {
+    $("last").textContent = last ? "Updated " + when(last.at) : "";
+  } else {
+    $("last").textContent = s.running ? "Searching. This takes about a minute." : last ? "Last searched " + when(last.at) : "Not searched yet";
+    $("go").disabled = s.running;
+    $("go").replaceChildren(...(s.running ? [el("span", { class: "spinner", "aria-hidden": "true" }), "Searching"] : ["Search now"]));
+  }
+  const chips = [];
+  if (last && last.error) chips.push(el("span", { class: "chip bad" }, "Search failed: " + last.error));
+  for (const src of (last && last.sources) || []) {
+    chips.push(src.ok
+      ? el("span", { class: "chip ok", title: (src.warnings || []).join("\n") || null }, `${src.name}: ${src.found} found, ${src.kept} fit`)
+      : el("span", { class: "chip bad" }, `${src.name} didn't work: ${src.reason}`));
+  }
+  if (last && last.removed_hoa) chips.push(el("span", { class: "chip" }, `${last.removed_hoa} left out for an HOA`));
+  if (!HOSTED && last && last.publish) {
+    chips.push(last.publish.ok
+      ? el("span", { class: "chip ok" }, "Published to ", el("a", { href: last.publish.url, target: "_blank", rel: "noopener" }, "tommyroldan.com/house-search"))
+      : el("span", { class: "chip bad" }, "Not published: " + last.publish.reason));
+  }
+  $("sources").replaceChildren(...chips);
+}
+
+async function refresh() {
+  const s = await source.status();
+  renderStatus(s);
+  if (s.running) { setTimeout(refresh, 2000); return; }
+  houses = await source.houses();
+  render();
+}
+
+async function setFlag(h, flag, value) {
+  await source.flag(h, flag, value);
+  h[flag] = value;
+  render();
+}
+
+/* ---------- filters remembered per browser ---------- */
+function saveFilters() {
+  const saved = {};
+  for (const id of FILTER_IDS) saved[id] = $(id).type === "checkbox" ? $(id).checked : $(id).value;
+  localStorage.setItem("house-search-filters", JSON.stringify(saved));
+}
+function loadFilters() {
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem("house-search-filters") || "{}"); } catch (e) {}
+  for (const id of FILTER_IDS) if (id in saved) $(id).type === "checkbox" ? ($(id).checked = !!saved[id]) : ($(id).value = saved[id]);
+}
+
+/* ---------- start ---------- */
+async function unlockWith(code, remember) {
+  const blob = await (await fetch("data.json", { cache: "no-store" })).json();
+  hosted.data = await decrypt(blob, code);            // throws on a wrong code
+  if (remember) localStorage.setItem("house-search-code", code);
+  $("lock").hidden = true;
+  $("app").hidden = false;
+  $("lockbtn").hidden = false;
+  await refresh();
+}
+
+function showLock(message = "") {
+  $("app").hidden = true;
+  $("lock").hidden = false;
+  if ($("lockbtn")) $("lockbtn").hidden = true;
+  $("lockerr").textContent = message;
+  $("code").value = "";
+  $("code").focus();
+}
+
+async function start() {
+  loadFilters();
+  for (const id of FILTER_IDS) $(id).addEventListener("change", render);
+  const filters = $("filters");
+  new IntersectionObserver(([e]) => filters.classList.toggle("stuck", e.intersectionRatio < 1), { threshold: [1] }).observe(filters);
+
+  const mode = $("mode");
+  if (!HOSTED) {
+    mode.append("Running on this Mac");
+    $("go").hidden = false;
+    $("go").addEventListener("click", async () => {
+      const r = await fetch("/api/search", { method: "POST" });
+      if (r.ok || r.status === 409) refresh();
+    });
+    $("app").hidden = false;
+    refresh();
+    return;
+  }
+
+  mode.append(svg(LOCK), "Private", el("button", { class: "linkbtn", id: "lockbtn", hidden: true, onclick: () => {
+    localStorage.removeItem("house-search-code"); hosted.data = null; showLock("Locked. This device forgot the code.");
+  } }, "Lock"));
+  $("lockform").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    $("unlock").disabled = true;
+    $("unlock").textContent = "Unlocking";
+    try { await unlockWith($("code").value, $("rememberme").checked); }
+    catch (err) { showLock(err && err.name === "OperationError" ? "That code didn't work." : "Couldn't load the listings. Try again in a minute."); }
+    finally { $("unlock").disabled = false; $("unlock").textContent = "Unlock"; }
+  });
+  const saved = localStorage.getItem("house-search-code");
+  if (saved) {
+    try { await unlockWith(saved, true); return; }
+    catch (err) { localStorage.removeItem("house-search-code"); }
+  }
+  showLock();
+}
+start();
+</script>
+</body>
+</html>
