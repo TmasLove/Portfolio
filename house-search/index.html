@@ -145,6 +145,47 @@
   .lockcard .btn { width: 100%; }
   .err { min-height: 20px; margin: 10px 0 0; color: var(--bad); font-size: 14px; }
 
+  /* Where to search (Mac only): a fold-out card under the heading */
+  .areas { margin: 0 0 14px; border: 1px solid var(--border); border-radius: var(--r-card); background: linear-gradient(rgba(255,255,255,.72), rgba(255,255,255,.42)); }
+  .areas > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 16px; }
+  .areas > summary::-webkit-details-marker { display: none; }
+  .areas > summary b { font-family: var(--font-display); font-weight: 500; white-space: nowrap; }
+  .areas .where { flex: 1; min-width: 0; font-size: 14px; color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .areas .change { font-size: 14px; font-weight: 600; color: var(--accent-text); }
+  .areas .change::before { content: "Change"; }
+  .areas[open] .change::before { content: "Done"; }
+  .areas .inner { padding: 4px 16px 16px; border-top: 1px solid var(--border); }
+  .pick { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+  .pill { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border-radius: var(--r-chip); border: 1px solid var(--border); background: #fff; font-size: 14px; cursor: pointer; transition: background .14s, border-color .14s, color .14s; }
+  .pill:hover { border-color: var(--border-strong); }
+  .pill[aria-pressed="true"] { background: var(--accent-soft); border-color: rgba(74, 84, 220, .45); color: var(--accent-text); font-weight: 600; }
+  .pill[aria-pressed="true"]::before { content: ""; width: 10px; height: 6px; margin: -3px 2px 0 0; border: solid currentColor; border-width: 0 0 2px 2px; transform: rotate(-45deg); }
+  .pill .n { font-weight: 400; color: var(--text-3); }
+  .pillwrap { display: inline-flex; align-items: center; }
+  .pillwrap .pill { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+  .x { min-height: 40px; min-width: 36px; border: 1px solid var(--border); border-left: 0; border-radius: 0 var(--r-chip) var(--r-chip) 0; background: #fff; color: var(--text-2); cursor: pointer; font-size: 18px; line-height: 1; }
+  .x:hover { background: var(--bad-bg); color: var(--bad); }
+  .addrow { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; }
+  .input { flex: 1 1 240px; min-width: 0; min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--border-strong); background: #fff; font-size: 16px; }
+  .input.short { flex: 0 1 180px; }
+  .hint { margin: 10px 0 0; font-size: 13px; color: var(--text-3); width: 100%; }
+  .note { margin: 10px 0 0; font-size: 14px; font-weight: 600; color: var(--accent-text); }
+  .note:empty, .areas .err:empty, .panel .err:empty { display: none; }
+
+  /* Menus in the filter bar: the button stays in the bar, its panel opens full width under it */
+  .popbtn { cursor: pointer; padding: 0 12px 0 14px; gap: 8px; font-weight: 600; color: var(--text); }
+  .popbtn svg { width: 12px; height: 12px; transition: transform .14s; }
+  .popbtn[aria-expanded="true"] { border-color: var(--accent); }
+  .popbtn[aria-expanded="true"] svg { transform: rotate(180deg); }
+  .popbtn.active { background: var(--accent-soft); border-color: rgba(74, 84, 220, .45); color: var(--accent-text); }
+  .filters .panel { padding-top: 12px; padding-bottom: 4px; }
+  .panel .title { width: 100%; margin: 0; font-size: 13px; font-weight: 600; color: var(--text-2); }
+  .panelfoot { width: 100%; display: flex; gap: 16px; padding-top: 4px; }
+  .places { width: 100%; display: grid; gap: 6px; }
+  .place { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 6px 6px 12px; border: 1px solid var(--border); border-radius: 10px; background: #fff; font-size: 14px; }
+  .place span { color: var(--text-2); }
+  .meta { display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: 13px; color: var(--text-2); }
+
   [hidden] { display: none !important; }
 
   @media (max-width: 760px) {
@@ -154,10 +195,12 @@
     .run .btn { width: 100%; }
     .stats { grid-template-columns: repeat(2, 1fr); }
     /* One swipeable row, so the sticky bar stays one row tall on a phone. */
-    .filters .wrap { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+    .filters .bar { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch;
       mask-image: linear-gradient(90deg, #000 88%, transparent); -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent); }
-    .filters .wrap::-webkit-scrollbar { display: none; }
-    .filters .wrap > * { flex: none; }
+    .filters .bar::-webkit-scrollbar { display: none; }
+    .filters .bar > * { flex: none; }
+    .filters .panel { max-height: 60vh; overflow-y: auto; }
+    .areas > summary .where { display: none; }
     .count { display: none; }   /* the "match your filters" tile already shows it */
     .grid { grid-template-columns: 1fr; }
   }
@@ -191,13 +234,26 @@
     <section class="hero">
       <div>
         <h1>House search</h1>
-        <p class="lede">Houses and townhomes for sale in North Miami, Miami Shores, Biscayne Park, El Portal and the Upper Eastside. $600k or less, no HOA.</p>
+        <p class="lede">Houses and townhomes for sale around North Miami, in the areas picked below. $600k or less, no HOA.</p>
       </div>
       <div class="run">
         <button class="btn primary" id="go" hidden>Search now</button>
         <small id="last">Not searched yet</small>
       </div>
     </section>
+    <details class="areas" id="areacard" hidden>
+      <summary><b>Where to search</b><span class="where" id="where"></span><span class="change"></span></summary>
+      <div class="inner">
+        <div class="pick" id="searchareas"></div>
+        <form class="addrow" id="addarea">
+          <input class="input" id="areatext" maxlength="45" placeholder="Add a city or zip, like Hialeah or 33127" aria-label="City or zip to add">
+          <button class="btn" type="submit">Add</button>
+        </form>
+        <p class="err" id="areaerr" role="alert"></p>
+        <p class="note" id="areanote" role="status"></p>
+        <p class="hint">Each area adds a few seconds to a search. Auction.com only covers Miami-Dade. Changes reach tommyroldan.com after your next search.</p>
+      </div>
+    </details>
     <section class="stats" aria-label="Summary of what the filters show">
       <div class="stat"><b id="s-count">0</b><span>match your filters</span></div>
       <div class="stat"><b id="s-nohoa">0</b><span>confirm no HOA</span></div>
@@ -208,19 +264,52 @@
     <p class="fineprint">Houses with any HOA fee are left out. "HOA unknown" means the listing doesn't say, so ask before you get serious. Prices on auctions are the site's estimated value, not a final price. Check every listing on the original site before acting on it.</p>
   </div>
 
-  <div class="filters" id="filters"><div class="wrap">
-    <label class="field">Beds <select id="beds"><option value="0">Any</option><option value="2">2+</option><option value="3" selected>3+</option><option value="4">4+</option></select></label>
-    <label class="field">Baths <select id="baths"><option value="0">Any</option><option value="1">1+</option><option value="1.5">1.5+</option><option value="2" selected>2+</option><option value="3">3+</option></select></label>
-    <label class="field">Type <select id="kind"><option value="">All</option><option value="house">Houses</option><option value="townhome">Townhomes</option></select></label>
-    <label class="field">Sale <select id="sale"><option value="">All</option><option value="regular">Regular</option><option value="auction">Auctions</option></select></label>
-    <label class="toggle"><input type="checkbox" id="east">East of I-95</label>
-    <label class="toggle"><input type="checkbox" id="nohoa">No HOA confirmed</label>
-    <label class="toggle"><input type="checkbox" id="favs">Favorites</label>
-    <label class="toggle"><input type="checkbox" id="hidden">Show hidden</label>
-    <label class="toggle"><input type="checkbox" id="gone">Show sold or removed</label>
-    <label class="field">Sort <select id="sort"><option value="price">Price, low to high</option><option value="new">Newest first</option><option value="auction">Auction date</option></select></label>
-    <span class="count" id="count"></span>
-  </div></div>
+  <div class="filters" id="filters">
+    <div class="wrap bar">
+      <label class="field">Beds <select id="beds"><option value="0">Any</option><option value="2">2+</option><option value="3" selected>3+</option><option value="4">4+</option></select></label>
+      <label class="field">Baths <select id="baths"><option value="0">Any</option><option value="1">1+</option><option value="1.5">1.5+</option><option value="2" selected>2+</option><option value="3">3+</option></select></label>
+      <label class="field">Max price <select id="maxprice"><option value="">$600k</option><option value="550000">$550k</option><option value="500000">$500k</option><option value="450000">$450k</option><option value="400000">$400k</option><option value="350000">$350k</option><option value="300000">$300k</option></select></label>
+      <button type="button" class="field popbtn" id="b-areas" aria-expanded="false" aria-controls="p-areas"><span id="l-areas">Areas</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+      <button type="button" class="field popbtn" id="b-dist" aria-expanded="false" aria-controls="p-dist"><span id="l-dist">Distance</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+      <button type="button" class="field popbtn" id="b-more" aria-expanded="false" aria-controls="p-more"><span id="l-more">More filters</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+      <label class="field">Sort <select id="sort"><option value="price">Price, low to high</option><option value="new">Newest first</option><option value="listed">Longest on market</option><option value="near">Closest to your place</option><option value="auction">Auction date</option></select></label>
+      <span class="count" id="count"></span>
+    </div>
+
+    <div class="wrap panel" id="p-areas" hidden>
+      <p class="title">Show houses in</p>
+      <div class="pick" id="areafilter"></div>
+      <div class="panelfoot"><button type="button" class="linkbtn" id="allareas">Show all areas</button><button type="button" class="linkbtn" data-close>Done</button></div>
+    </div>
+
+    <div class="wrap panel" id="p-dist" hidden>
+      <label class="field">Within <select id="miles"><option value="">any distance</option><option value="1">1 mile</option><option value="2">2 miles</option><option value="3">3 miles</option><option value="5">5 miles</option><option value="10">10 miles</option><option value="15">15 miles</option></select></label>
+      <label class="field">of <select id="place"><option value="">pick a place</option></select></label>
+      <div class="places" id="placelist"></div>
+      <form class="addrow" id="addplace" hidden>
+        <input class="input short" id="pname" maxlength="40" placeholder="Name, like Work" aria-label="Place name">
+        <input class="input" id="paddr" maxlength="200" placeholder="Street address, city, zip" aria-label="Street address">
+        <button class="btn" type="submit" id="psave">Save place</button>
+      </form>
+      <p class="err" id="placeerr" role="alert"></p>
+      <p class="hint" id="placehint"></p>
+      <div class="panelfoot"><button type="button" class="linkbtn" data-close>Done</button></div>
+    </div>
+
+    <div class="wrap panel" id="p-more" hidden>
+      <label class="field">Type <select id="kind"><option value="">All</option><option value="house">Houses</option><option value="townhome">Townhomes</option></select></label>
+      <label class="field">Sale <select id="sale"><option value="">All</option><option value="regular">Regular</option><option value="auction">Auctions</option></select></label>
+      <label class="field">On market <select id="listed"><option value="">Any time</option><option value="new7">Listed this week</option><option value="lt30">Under 30 days</option><option value="ge30">30+ days</option><option value="ge60">60+ days</option><option value="ge90">90+ days</option></select></label>
+      <label class="field">Home <select id="size"><option value="">Any size</option><option value="1000">1,000+ sq ft</option><option value="1250">1,250+ sq ft</option><option value="1500">1,500+ sq ft</option><option value="2000">2,000+ sq ft</option></select></label>
+      <label class="field">Lot <select id="lot"><option value="">Any size</option><option value="5000">5,000+ sq ft</option><option value="7500">7,500+ sq ft</option><option value="10000">10,000+ sq ft</option></select></label>
+      <label class="toggle"><input type="checkbox" id="east">East of I-95 only</label>
+      <label class="toggle"><input type="checkbox" id="nohoa">No HOA confirmed</label>
+      <label class="toggle"><input type="checkbox" id="favs">Favorites</label>
+      <label class="toggle"><input type="checkbox" id="hidden">Show hidden</label>
+      <label class="toggle"><input type="checkbox" id="gone">Show sold or removed</label>
+      <div class="panelfoot"><button type="button" class="linkbtn" id="resetmore">Clear these</button><button type="button" class="linkbtn" data-close>Done</button></div>
+    </div>
+  </div>
 
   <main class="wrap"><div class="grid" id="list"></div></main>
 </div>
@@ -229,11 +318,14 @@
 const HOSTED = document.documentElement.dataset.mode === "hosted";
 const $ = (id) => document.getElementById(id);
 const money = (n) => n == null ? null : "$" + Math.round(n).toLocaleString("en-US");
+const num = (n) => Math.round(n).toLocaleString("en-US");
 const SOURCE_NAMES = { realtor: "Realtor.com", auction_com: "Auction.com" };
 const SALE = { bank_owned: "Bank-owned auction", foreclosure: "Foreclosure auction", auction_other: "Auction" };
 const PAY = { financing: ["Financing allowed", "good"], cash_only: ["Cash only", "bad"], unknown: ["Payment terms unknown", "warn"] };
-const FILTER_IDS = ["beds", "baths", "kind", "sale", "east", "nohoa", "favs", "hidden", "gone", "sort"];
-let houses = [];
+const FILTER_IDS = ["beds", "baths", "maxprice", "kind", "sale", "listed", "size", "lot", "east", "nohoa", "favs", "hidden", "gone", "sort", "place", "miles"];
+const MORE_IDS = ["kind", "sale", "listed", "size", "lot", "east", "nohoa", "favs", "hidden", "gone"];
+const PANELS = ["areas", "dist", "more"];
+let houses = [], places = [], searchAreas = [], areasOff = new Set(), pendingPlace = "";
 
 /* ---------- small helpers ---------- */
 function el(tag, attrs = {}, ...kids) {
@@ -254,14 +346,43 @@ const when = (iso) => iso ? new Date(iso).toLocaleString("en-US", { month: "shor
 const day = (iso) => iso ? new Date(iso + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" }) : "";
 const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>';
 const LOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>';
+const areaOf = (h) => h.area || "Unknown area";
+
+function daysListed(iso) {
+  if (!iso) return null;
+  const start = new Date(iso + "T00:00:00"), today = new Date();
+  today.setHours(0, 0, 0, 0);
+  return Math.max(0, Math.round((today - start) / 86400000));
+}
+const listedText = (d) => d === 0 ? "Listed today" : d === 1 ? "Listed yesterday" : `Listed ${d} days ago`;
+
+function milesBetween(a, b) {   // straight-line distance, not driving distance
+  const rad = (x) => x * Math.PI / 180;
+  const dLat = rad(b.lat - a.lat), dLon = rad(b.lon - a.lon);
+  const s = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLon / 2) ** 2;
+  return 3958.8 * 2 * Math.asin(Math.sqrt(s));
+}
+const chosenPlace = () => places.find((p) => p.name === $("place").value) || null;
+const distanceTo = (h, place) => place && h.lat != null && h.lon != null ? milesBetween(place, h) : null;
 
 /* ---------- data: local server or the encrypted file on tommyroldan.com ---------- */
+async function getJSON(url) {
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(`${url} answered ${r.status}`);
+  return r.json();
+}
+async function postJSON(url, body) {
+  const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const answer = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(typeof answer.detail === "string" ? answer.detail : "That didn't work. Try again.");
+  return answer;
+}
+
 const local = {
-  async houses() { return (await fetch("/api/houses")).json(); },
-  async status() { return (await fetch("/api/status")).json(); },
-  async flag(h, flag, value) {
-    await fetch("/api/flag", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ key: h.key, flag, value }) });
-  },
+  houses: () => getJSON("/api/houses"),
+  status: () => getJSON("/api/status"),
+  places: async () => (await getJSON("/api/places")).places,
+  flag: (h, flag, value) => postJSON("/api/flag", { key: h.key, flag, value }),
 };
 
 const hosted = {
@@ -272,6 +393,7 @@ const hosted = {
     return this.data.houses.map((h) => ({ ...h, favorite: !!flags[h.key]?.favorite, hidden: !!flags[h.key]?.hidden }));
   },
   async status() { return { running: false, last: this.data.status, published_at: this.data.published_at }; },
+  async places() { return this.data.places || []; },
   async flag(h, flag, value) {
     const flags = this.flags();
     flags[h.key] = { ...(flags[h.key] || {}), [flag]: value };
@@ -289,16 +411,70 @@ async function decrypt(blob, code) {
   return JSON.parse(new TextDecoder().decode(plain));
 }
 
+/* ---------- filters ---------- */
+function currentFilters() {
+  const n = (id) => Number($(id).value) || 0;
+  return {
+    beds: n("beds"), baths: n("baths"), maxprice: n("maxprice"), size: n("size"), lot: n("lot"), miles: n("miles"),
+    kind: $("kind").value, sale: $("sale").value, listed: $("listed").value, sort: $("sort").value, place: chosenPlace(),
+    east: $("east").checked, nohoa: $("nohoa").checked, favs: $("favs").checked, hidden: $("hidden").checked, gone: $("gone").checked,
+  };
+}
+
+function matches(h, f, ignoreArea = false) {
+  const enough = (value, min) => !min || (value != null && value >= min);   // a blank value fails a minimum
+  if (!enough(h.beds, f.beds) || !enough(h.baths, f.baths) || !enough(h.sqft, f.size) || !enough(h.lot_sqft, f.lot)) return false;
+  if (f.maxprice && (h.price == null || h.price > f.maxprice)) return false;
+  if (f.kind && h.kind !== f.kind) return false;
+  if (f.sale && (f.sale === "regular") !== (h.sale_type === "regular")) return false;
+  if (f.listed) {
+    const d = daysListed(h.list_date);
+    if (d == null) return false;
+    if (!{ new7: d < 7, lt30: d < 30, ge30: d >= 30, ge60: d >= 60, ge90: d >= 90 }[f.listed]) return false;
+  }
+  if (f.east && h.side !== "east") return false;
+  if (f.nohoa && h.hoa !== "none") return false;
+  if (f.favs && !h.favorite) return false;
+  if (!f.hidden && h.hidden) return false;
+  if (!f.gone && h.gone) return false;
+  if (f.miles && f.place) {
+    const d = distanceTo(h, f.place);
+    if (d == null || d > f.miles) return false;
+  }
+  return ignoreArea || !areasOff.has(areaOf(h));
+}
+
+function saveFilters() {
+  const saved = { areasOff: [...areasOff] };
+  for (const id of FILTER_IDS) saved[id] = $(id).type === "checkbox" ? $(id).checked : $(id).value;
+  localStorage.setItem("house-search-filters", JSON.stringify(saved));
+}
+function loadFilters() {
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem("house-search-filters") || "{}"); } catch (e) {}
+  areasOff = new Set(Array.isArray(saved.areasOff) ? saved.areasOff : []);
+  pendingPlace = saved.place || "";       // its option only exists once places load
+  for (const id of FILTER_IDS) {
+    if (id === "place" || !(id in saved)) continue;
+    if ($(id).type === "checkbox") $(id).checked = !!saved[id];
+    else { $(id).value = saved[id]; if ($(id).selectedIndex < 0) $(id).selectedIndex = 0; }
+  }
+}
+
 /* ---------- rendering ---------- */
-function card(h) {
+function card(h, f) {
   const photo = safeUrl(h.photo);
   const basis = { list: "list price", estimate: "estimated value" }[h.price_basis] || "";
   const facts = [
     h.beds != null && el("span", {}, el("b", {}, String(h.beds)), " bd"),
     h.baths != null && el("span", {}, el("b", {}, String(h.baths)), " ba"),
-    h.sqft && el("span", {}, el("b", {}, h.sqft.toLocaleString("en-US")), " sq ft"),
+    h.sqft && el("span", {}, el("b", {}, num(h.sqft)), " sq ft"),
+    h.lot_sqft && el("span", {}, el("b", {}, num(h.lot_sqft)), " sq ft lot"),
     h.year_built && el("span", {}, "built ", el("b", {}, String(h.year_built))),
   ];
+  const listed = daysListed(h.list_date), away = distanceTo(h, f.place);
+  const meta = [listed != null && el("span", {}, listedText(listed)),
+                away != null && el("span", {}, `${away.toFixed(1)} mi from ${f.place.name}`)];
   const tags = [];
   tags.push(h.hoa === "none" ? tag("No HOA", "good") : tag("HOA unknown", "warn"));
   if (h.side) tags.push(tag(h.side === "east" ? "East of I-95" : "West of I-95", h.side === "east" ? "info" : ""));
@@ -329,35 +505,49 @@ function card(h) {
         el("div", { class: "price" }, money(h.price) || "No price yet", basis && el("small", {}, basis)),
         h.price_cut && h.previous_price && el("div", { class: "was" }, "Down from " + money(h.previous_price))),
       el("div", { class: "facts" }, facts),
-      el("div", { class: "addr" }, street, el("span", {}, `${h.area || h.city}, FL ${h.zip}`)),
+      el("div", { class: "addr" }, street, el("span", {}, `${areaOf(h)}, FL ${h.zip || ""}`.trim())),
+      meta.some(Boolean) && el("div", { class: "meta" }, meta),
       el("div", { class: "tags" }, tags),
       el("div", { class: "foot" },
         el("div", { class: "links" }, links),
         el("button", { class: "linkbtn", onclick: () => setFlag(h, "hidden", !h.hidden) }, h.hidden ? "Unhide" : "Hide"))));
 }
 
-function currentFilters() {
-  return { beds: Number($("beds").value), baths: Number($("baths").value), kind: $("kind").value, sale: $("sale").value,
-    east: $("east").checked, nohoa: $("nohoa").checked, favs: $("favs").checked, hidden: $("hidden").checked,
-    gone: $("gone").checked, sort: $("sort").value };
+function renderAreaFilter(f) {
+  const counts = new Map();
+  for (const h of houses) counts.set(areaOf(h), (counts.get(areaOf(h)) || 0) + (matches(h, f, true) ? 1 : 0));
+  const names = [...counts.keys()].sort();
+  $("areafilter").replaceChildren(...names.map((a) => el("button", {
+    type: "button", class: "pill", "aria-pressed": String(!areasOff.has(a)),
+    onclick: () => { areasOff.has(a) ? areasOff.delete(a) : areasOff.add(a); render(); },
+  }, a, el("span", { class: "n" }, String(counts.get(a))))));
+  const on = names.filter((a) => !areasOff.has(a)).length;
+  $("l-areas").textContent = on === names.length ? "Areas: all" : `Areas: ${on} of ${names.length}`;
+  $("b-areas").classList.toggle("active", on !== names.length);
+}
+
+function renderMenuLabels(f) {
+  $("l-dist").textContent = f.place && f.miles ? `Within ${f.miles} mi of ${f.place.name}` : f.place ? `Distance from ${f.place.name}` : "Distance";
+  $("b-dist").classList.toggle("active", !!(f.place && f.miles));
+  const n = MORE_IDS.filter((id) => $(id).type === "checkbox" ? $(id).checked : $(id).value).length;
+  $("l-more").textContent = n ? `More filters: ${n}` : "More filters";
+  $("b-more").classList.toggle("active", n > 0);
 }
 
 function render() {
   const f = currentFilters();
   saveFilters();
-  const enough = (value, min) => !min || (value != null && value >= min);   // blank beds/baths fail a minimum
-  const shown = houses.filter((h) =>
-    enough(h.beds, f.beds) && enough(h.baths, f.baths) && (!f.kind || h.kind === f.kind) &&
-    (!f.sale || (f.sale === "regular" ? h.sale_type === "regular" : h.sale_type !== "regular")) &&
-    (!f.east || h.side === "east") && (!f.nohoa || h.hoa === "none") && (!f.favs || h.favorite) &&
-    (f.hidden || !h.hidden) && (f.gone || !h.gone));
+  const shown = houses.filter((h) => matches(h, f));
   const big = Number.MAX_SAFE_INTEGER;
+  const byPrice = (a, b) => (a.price ?? big) - (b.price ?? big);
   const sorters = {
-    price: (a, b) => (a.price ?? big) - (b.price ?? big),
-    new: (a, b) => (b.first_seen || "").localeCompare(a.first_seen || "") || (a.price ?? big) - (b.price ?? big),
+    price: byPrice,
+    new: (a, b) => (b.first_seen || "").localeCompare(a.first_seen || "") || byPrice(a, b),
+    listed: (a, b) => (a.list_date || "9999").localeCompare(b.list_date || "9999") || byPrice(a, b),
+    near: (a, b) => f.place ? (distanceTo(a, f.place) ?? big) - (distanceTo(b, f.place) ?? big) : byPrice(a, b),
     auction: (a, b) => (a.auction_date || "9999").localeCompare(b.auction_date || "9999"),
   };
-  shown.sort(sorters[f.sort]);
+  shown.sort(sorters[f.sort] || byPrice);
 
   const prices = shown.map((h) => h.price).filter((p) => p != null);
   $("s-count").textContent = shown.length;
@@ -365,8 +555,26 @@ function render() {
   $("s-east").textContent = shown.filter((h) => h.side === "east").length;
   $("s-low").textContent = prices.length ? money(Math.min(...prices)) : "-";
   $("count").textContent = `Showing ${shown.length} of ${houses.length}`;
-  $("list").replaceChildren(...(shown.length ? shown.map(card)
-    : [el("div", { class: "empty" }, houses.length ? "Nothing matches these filters. Try loosening beds, baths or the toggles." : (HOSTED ? "No listings published yet." : "No houses yet. Press Search now."))]));
+  renderAreaFilter(f);
+  renderMenuLabels(f);
+  $("list").replaceChildren(...(shown.length ? shown.map((h) => card(h, f))
+    : [el("div", { class: "empty" }, houses.length ? "Nothing matches these filters. Try loosening one, or turn more areas on." : (HOSTED ? "No listings published yet." : "No houses yet. Press Search now."))]));
+}
+
+function renderPlaces() {
+  const select = $("place"), want = pendingPlace || select.value;
+  select.replaceChildren(el("option", { value: "" }, "pick a place"), ...places.map((p) => el("option", { value: p.name }, p.name)));
+  select.value = places.some((p) => p.name === want) ? want : "";
+  pendingPlace = "";
+  if (HOSTED) {
+    $("placehint").textContent = places.length ? "Places are added on the Mac." : "No places saved yet. Add them on the Mac, then search again.";
+    return;
+  }
+  $("placelist").replaceChildren(...places.map((p) => el("div", { class: "place" },
+    el("div", {}, el("b", {}, p.name), " ", el("span", {}, p.address)),
+    el("button", { type: "button", class: "linkbtn", onclick: () => removePlace(p.name) }, "Remove"))));
+  $("placehint").textContent = "Saving a place looks up its address with the US Census Bureau's free address service. "
+    + "tommyroldan.com gets only the place name and map point, never the address, after your next search. Distances are straight-line miles.";
 }
 
 function renderStatus(s) {
@@ -374,7 +582,7 @@ function renderStatus(s) {
   if (HOSTED) {
     $("last").textContent = last ? "Updated " + when(last.at) : "";
   } else {
-    $("last").textContent = s.running ? "Searching. This takes about a minute." : last ? "Last searched " + when(last.at) : "Not searched yet";
+    $("last").textContent = s.running ? "Searching. This takes a minute or two." : last ? "Last searched " + when(last.at) : "Not searched yet";
     $("go").disabled = s.running;
     $("go").replaceChildren(...(s.running ? [el("span", { class: "spinner", "aria-hidden": "true" }), "Searching"] : ["Search now"]));
   }
@@ -394,11 +602,55 @@ function renderStatus(s) {
   $("sources").replaceChildren(...chips);
 }
 
+/* ---------- where to search (Mac only) ---------- */
+function renderSearchAreas(note = "") {
+  const on = searchAreas.filter((a) => a.on);
+  $("where").textContent = `${on.length} ${on.length === 1 ? "area" : "areas"}: ${on.map((a) => a.name).join(", ")}`;
+  $("searchareas").replaceChildren(...searchAreas.map((a) => {
+    const pill = el("button", { type: "button", class: "pill", "aria-pressed": String(a.on),
+      onclick: () => changeAreas("/api/areas/toggle", { name: a.name, on: !a.on }, a.on ? "" : `Press Search now to look in ${a.name}.`) }, a.name);
+    return a.custom
+      ? el("span", { class: "pillwrap" }, pill, el("button", { type: "button", class: "x", "aria-label": "Remove " + a.name,
+          onclick: () => changeAreas("/api/areas/remove", { name: a.name }) }, "×"))
+      : pill;
+  }));
+  $("areanote").textContent = note;
+}
+
+async function changeAreas(url, body, note = "") {
+  $("areaerr").textContent = "";
+  try {
+    searchAreas = (await postJSON(url, body)).areas;
+    renderSearchAreas(note);
+    houses = await source.houses();     // turning an area off hides its houses right away
+    render();
+    return true;
+  } catch (err) {
+    $("areaerr").textContent = err.message;
+    return false;
+  }
+}
+
+async function removePlace(name) {
+  try { places = (await postJSON("/api/places/remove", { name })).places; renderPlaces(); render(); }
+  catch (err) { $("placeerr").textContent = err.message; }
+}
+
+/* ---------- menus ---------- */
+function togglePanel(name, focusButton = false) {
+  const opening = $("p-" + name).hidden;
+  for (const p of PANELS) { $("p-" + p).hidden = true; $("b-" + p).setAttribute("aria-expanded", "false"); }
+  if (opening) { $("p-" + name).hidden = false; $("b-" + name).setAttribute("aria-expanded", "true"); }
+  if (focusButton) $("b-" + name).focus();
+}
+
+/* ---------- loading ---------- */
 async function refresh() {
   const s = await source.status();
   renderStatus(s);
   if (s.running) { setTimeout(refresh, 2000); return; }
-  houses = await source.houses();
+  [houses, places] = await Promise.all([source.houses(), source.places()]);
+  renderPlaces();
   render();
 }
 
@@ -408,19 +660,6 @@ async function setFlag(h, flag, value) {
   render();
 }
 
-/* ---------- filters remembered per browser ---------- */
-function saveFilters() {
-  const saved = {};
-  for (const id of FILTER_IDS) saved[id] = $(id).type === "checkbox" ? $(id).checked : $(id).value;
-  localStorage.setItem("house-search-filters", JSON.stringify(saved));
-}
-function loadFilters() {
-  let saved = {};
-  try { saved = JSON.parse(localStorage.getItem("house-search-filters") || "{}"); } catch (e) {}
-  for (const id of FILTER_IDS) if (id in saved) $(id).type === "checkbox" ? ($(id).checked = !!saved[id]) : ($(id).value = saved[id]);
-}
-
-/* ---------- start ---------- */
 async function unlockWith(code, remember) {
   const blob = await (await fetch("data.json", { cache: "no-store" })).json();
   hosted.data = await decrypt(blob, code);            // throws on a wrong code
@@ -440,26 +679,70 @@ function showLock(message = "") {
   $("code").focus();
 }
 
-async function start() {
+function wireFilters() {
   loadFilters();
   for (const id of FILTER_IDS) $(id).addEventListener("change", render);
+  for (const p of PANELS) $("b-" + p).addEventListener("click", () => togglePanel(p));
+  document.querySelectorAll("[data-close]").forEach((b) => b.addEventListener("click", () => togglePanel(b.closest(".panel").id.slice(2), true)));
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    const open = PANELS.find((p) => !$("p-" + p).hidden);
+    if (open) togglePanel(open, true);
+  });
+  $("allareas").addEventListener("click", () => { areasOff.clear(); render(); });
+  $("resetmore").addEventListener("click", () => {
+    for (const id of MORE_IDS) $(id).type === "checkbox" ? ($(id).checked = false) : ($(id).value = "");
+    render();
+  });
   const filters = $("filters");
   new IntersectionObserver(([e]) => filters.classList.toggle("stuck", e.intersectionRatio < 1), { threshold: [1] }).observe(filters);
+}
 
-  const mode = $("mode");
-  if (!HOSTED) {
-    mode.append("Running on this Mac");
-    $("go").hidden = false;
-    $("go").addEventListener("click", async () => {
-      const r = await fetch("/api/search", { method: "POST" });
-      if (r.ok || r.status === 409) refresh();
-    });
-    $("app").hidden = false;
-    refresh();
-    return;
-  }
+async function startLocal() {
+  $("mode").append("Running on this Mac");
+  $("go").hidden = false;
+  $("go").addEventListener("click", async () => {
+    const r = await fetch("/api/search", { method: "POST" });
+    if (r.ok || r.status === 409) { $("areanote").textContent = ""; refresh(); }
+  });
 
-  mode.append(svg(LOCK), "Private", el("button", { class: "linkbtn", id: "lockbtn", hidden: true, onclick: () => {
+  $("areacard").hidden = false;
+  $("addarea").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const text = $("areatext").value.trim();
+    if (!text) return;
+    if (await changeAreas("/api/areas/add", { text }, "Press Search now to look in the new area.")) $("areatext").value = "";
+  });
+
+  $("addplace").hidden = false;
+  $("addplace").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    $("placeerr").textContent = "";
+    $("psave").disabled = true;
+    $("psave").textContent = "Looking up";
+    try {
+      const name = $("pname").value.trim();
+      places = (await postJSON("/api/places/add", { name, address: $("paddr").value })).places;
+      $("pname").value = $("paddr").value = "";
+      pendingPlace = places.find((p) => p.name.toLowerCase() === name.toLowerCase())?.name || "";
+      renderPlaces();
+      render();
+    } catch (err) {
+      $("placeerr").textContent = err.message;
+    } finally {
+      $("psave").disabled = false;
+      $("psave").textContent = "Save place";
+    }
+  });
+
+  $("app").hidden = false;
+  searchAreas = (await getJSON("/api/areas")).areas;
+  renderSearchAreas();
+  refresh();
+}
+
+async function startHosted() {
+  $("mode").append(svg(LOCK), "Private", el("button", { class: "linkbtn", id: "lockbtn", hidden: true, onclick: () => {
     localStorage.removeItem("house-search-code"); hosted.data = null; showLock("Locked. This device forgot the code.");
   } }, "Lock"));
   $("lockform").addEventListener("submit", async (e) => {
@@ -477,7 +760,9 @@ async function start() {
   }
   showLock();
 }
-start();
+
+wireFilters();
+HOSTED ? startHosted() : startLocal();
 </script>
 </body>
 </html>
