@@ -505,6 +505,7 @@
 <script src="assets/listing.js?v=bc5297f0db"></script>
 <script src="assets/help.js?v=7bc995ba2e"></script>
 <script src="assets/map.js?v=4f9758aeb8"></script>
+<script src="assets/search.js?v=fbee91d7e9"></script>
 <script>
 const HOSTED = document.documentElement.dataset.mode === "hosted";
 const $ = (id) => document.getElementById(id);
@@ -539,7 +540,7 @@ const tag = (text, kind = "") => el("span", { class: "tag " + kind }, text);
 const safeUrl = (u) => /^https:\/\//.test(u || "") ? u : null;
 const when = (iso) => iso ? new Date(iso).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : "";
 const day = (iso) => iso ? new Date(iso + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" }) : "";
-const words = (s) => String(s || "").toLowerCase().replace(/-/g, " ").split(/\s+/).filter(Boolean).join(" ");
+const words = HouseSearch.words;
 const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>';
 const LOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>';
 const MAP_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.5l6-2.5 6 2.5 6-2.5v13.5l-6 2.5-6-2.5-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg>';
@@ -618,15 +619,8 @@ async function decrypt(blob, code) {
 }
 
 /* ---------- filters and the search box ---------- */
-/* A known city, area name or zip matches exactly ("Miami" doesn't pull in "North Miami");
-   anything else matches part of the street, city, area or zip. */
-function queryFor(text) {
-  const w = words(text);
-  if (!w) return null;
-  const exact = (h) => words(h.city) === w || words(h.area) === w || (h.zip || "").slice(0, 5) === w;
-  if (houses.some(exact)) return exact;
-  return (h) => words(`${h.street} ${h.city} ${h.area} ${h.zip}`).includes(w);
-}
+/* "North Miami, FL", "Miami 33138" or "NE 2nd Ave": the rules are in assets/search.js. */
+const queryFor = (text) => HouseSearch.matcher(text, houses);
 
 function currentFilters() {
   const n = (id) => Number($(id).value) || 0;
@@ -764,19 +758,50 @@ function looksLikePlace(text) {
   return /^\d{5}$/.test(text) || /^[A-Za-z][A-Za-z .'-]{1,38}(,\s*[A-Za-z]{2})?$/.test(text);
 }
 
+/* The filters that are on, in plain words, so an empty list says what is hiding the homes. */
+const LISTED_WORDS = { new7: "listed this week", lt30: "under 30 days on the market", ge30: "30+ days on the market",
+                       ge60: "60+ days on the market", ge90: "90+ days on the market" };
+function activeFilters(f) {
+  return [
+    f.beds && `${f.beds}+ beds`, f.baths && `${f.baths}+ baths`, f.maxprice && `${money(f.maxprice)} or less`,
+    f.kind && { house: "houses only", townhome: "townhomes only" }[f.kind],
+    f.sale && { regular: "regular sales only", auction: "auctions only" }[f.sale],
+    f.listed && LISTED_WORDS[f.listed], f.size && `${num(f.size)}+ sq ft`, f.lot && `${num(f.lot)}+ sq ft lot`,
+    f.east && "east of I-95", f.nohoa && "no HOA confirmed", f.favs && "favorites only",
+    f.miles && f.place && `within ${f.miles} mi of ${f.place.name}`,
+  ].filter(Boolean);
+}
+
+function clearFilters() {
+  $("beds").value = "0"; $("baths").value = "0"; $("maxprice").value = ""; $("miles").value = "";
+  for (const id of MORE_IDS) $(id).type === "checkbox" ? ($(id).checked = false) : ($(id).value = "");
+  render();
+}
+
 function emptyState(f) {
   if (!houses.length) return el("div", { class: "empty" }, HOSTED ? "No listings published yet." : "No houses yet. Press Search now.");
   if (f.q && !houses.some(f.query)) {
-    const kids = [el("p", {}, `Nothing in the list matches "${f.q}".`)];
+    const kids = [el("p", {}, `Nothing in the list matches "${f.q}".`),
+      el("p", { class: "hint" }, "Every Miami-Dade home for sale at $600k or less with no HOA fee is already in the list, so there may be none there right now. "
+        + "Realtor.com often files a home under the post office's city, like Miami instead of Miami Shores, so try the zip code too.")];
     if (!HOSTED && looksLikePlace(f.q)) {
       kids.push(el("button", { type: "button", class: "btn primary", onclick: () => addAndSearch(f.q) }, `Add ${f.q} to the search`),
-        el("p", { class: "hint" }, "This adds it to Where to search and runs a new search. It takes a minute or two."));
+        el("p", { class: "hint" }, "Only needed for a place outside Miami-Dade, like a Broward city. This adds it to Where to search and runs a new search, which takes a minute or two."));
     } else if (HOSTED) {
-      kids.push(el("p", { class: "hint" }, "Searches run on the Mac. Add the area there and search again."));
+      kids.push(el("p", { class: "hint" }, "Places outside Miami-Dade are added on the Mac."));
     }
     return el("div", { class: "empty" }, kids);
   }
-  return el("div", { class: "empty" }, "Nothing matches these filters. Try loosening one.");
+  const pool = houses.filter((h) => (f.hidden || !h.hidden) && (f.gone || !h.gone) && (!f.query || f.query(h)));
+  const label = f.q ? ` "${f.q}"` : "";
+  if (!pool.length) {
+    return el("div", { class: "empty" }, el("p", {}, `Only homes you hid or that sold match${label}. Turn on Show hidden or Show sold or removed under More filters to see them.`));
+  }
+  const on = activeFilters(f);
+  const n = pool.length;
+  return el("div", { class: "empty" },
+    el("p", {}, `${num(n)} ${n === 1 ? "home matches" : "homes match"}${label}, but your filters hide ${n === 1 ? "it" : "them"}` + (on.length ? `: ${on.join(", ")}.` : ".")),
+    el("button", { type: "button", class: "btn primary", onclick: clearFilters }, `Clear filters and show ${n === 1 ? "it" : `all ${num(n)}`}`));
 }
 
 function render(keepLimit = false) {
