@@ -61,6 +61,15 @@
   .linkbtn { background: none; border: 0; padding: 8px 4px; cursor: pointer; color: var(--text-2); font-size: 13px; text-decoration: underline; text-underline-offset: 3px; }
   .linkbtn:hover { color: var(--text); }
 
+  /* All homes | Saved houses */
+  .tabs { display: flex; gap: 24px; border-bottom: 1px solid var(--border); }
+  .tabs a { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; margin-bottom: -1px; border-bottom: 2px solid transparent; color: var(--text-2); font-weight: 600; text-decoration: none; white-space: nowrap; }
+  .tabs a:hover { color: var(--text); }
+  .tabs a[aria-current] { color: var(--text); border-bottom-color: var(--accent); }
+  .tabs .n { min-width: 24px; padding: 1px 7px; border-radius: var(--r-chip); background: var(--accent-soft); color: var(--accent-text); font-size: 13px; text-align: center; }
+  .savedhead { padding-top: 22px; }
+  .toast { position: fixed; z-index: 2000; left: 50%; bottom: 88px; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 32px); padding: 12px 16px; border-radius: 10px; background: var(--text); color: #fff; font-size: 14px; box-shadow: var(--lift); }
+
   /* Heading and summary */
   .summary { padding-top: 22px; }
   .sumrow { display: flex; flex-wrap: wrap; gap: 14px 32px; align-items: flex-end; justify-content: space-between; }
@@ -404,6 +413,10 @@
 </section>
 
 <div id="app" hidden>
+  <nav class="wide tabs" id="tabs" aria-label="Lists">
+    <a id="tab-list" href="#/">All homes</a>
+    <a id="tab-saved" href="#/saved">Saved houses <span class="n" id="savedcount">0</span></a>
+  </nav>
   <div id="view-list-top">
     <section class="wide summary">
       <div class="sumrow">
@@ -481,7 +494,7 @@
       <label class="field">Lot <select id="lot"><option value="">Any size</option><option value="5000">5,000+ sq ft</option><option value="7500">7,500+ sq ft</option><option value="10000">10,000+ sq ft</option></select></label>
       <label class="toggle"><input type="checkbox" id="east">East of I-95 only</label>
       <label class="toggle"><input type="checkbox" id="nohoa">No HOA confirmed</label>
-      <label class="toggle"><input type="checkbox" id="favs">Favorites</label>
+      <label class="toggle"><input type="checkbox" id="favs">Saved houses only</label>
       <label class="toggle"><input type="checkbox" id="hidden">Show hidden</label>
       <label class="toggle"><input type="checkbox" id="gone">Show sold or removed</label>
       <div class="panelfoot"><button type="button" class="linkbtn" id="resetmore">Clear these</button><button type="button" class="linkbtn" data-close>Done</button></div>
@@ -495,10 +508,12 @@
       <button type="button" class="btn more" id="more" hidden>Show more homes</button>
     </div>
   </main>
+  <main class="wide" id="view-saved" hidden></main>
   <div id="view-house" hidden></div>
   <div id="view-help" hidden></div>
   <button type="button" class="maptoggle" id="maptoggle"></button>
 </div>
+<div class="toast" id="toast" role="status" hidden></div>
 
 <script src="assets/leaflet/leaflet.js?v=db49d009c8"></script>
 <script src="assets/costs.js?v=cbddb93568"></script>
@@ -506,6 +521,7 @@
 <script src="assets/help.js?v=7bc995ba2e"></script>
 <script src="assets/map.js?v=4f9758aeb8"></script>
 <script src="assets/search.js?v=fbee91d7e9"></script>
+<script src="assets/saved.js?v=893c725010"></script>
 <script>
 const HOSTED = document.documentElement.dataset.mode === "hosted";
 const $ = (id) => document.getElementById(id);
@@ -522,6 +538,8 @@ const WIDE = window.matchMedia("(min-width: 1100px)");
 let houses = [], places = [], searchAreas = [], pendingPlace = "";
 let costsData = null, settings = null;
 let shown = [], limit = PAGE, lastQ = null, view = "list", listY = 0, started = false, navigated = false, listStale = false;
+let shared = null, saved = {}, savedProblem = "", savedY = 0, openKey = "";   // the Saved houses list everyone shares
+const MOVED = "house-search-saves-moved";         // this device's old hearts are in the shared list
 
 /* ---------- small helpers ---------- */
 function el(tag, attrs = {}, ...kids) {
@@ -585,6 +603,7 @@ const local = {
   places: async () => (await getJSON("/api/places")).places,
   costs: () => getJSON("/api/costs"),
   flag: (h, flag, value) => postJSON("/api/flag", { key: h.key, flag, value }),
+  shared: () => getJSON("/api/shared"),
 };
 
 const hosted = {
@@ -597,6 +616,7 @@ const hosted = {
   async status() { return { running: false, last: this.data.status, published_at: this.data.published_at }; },
   async places() { return this.data.places || []; },
   async costs() { return this.data.costs || null; },
+  async shared() { return this.data.shared || null; },
   async flag(h, flag, value) {
     const flags = this.flags();
     flags[h.key] = { ...(flags[h.key] || {}), [flag]: value };
@@ -674,6 +694,7 @@ function loadFilters() {
 
 /* ---------- cards ---------- */
 function tagsFor(h) {
+  if (h.missing) return [tag("Not in the list anymore", "bad")];
   const tags = [];
   tags.push(h.hoa === "none" ? tag("No HOA", "good") : tag("HOA unknown", "warn"));
   if (h.side) tags.push(tag(h.side === "east" ? "East of I-95" : "West of I-95", h.side === "east" ? "info" : ""));
@@ -694,7 +715,7 @@ function card(h, f) {
   const href = houseHref(h);
   const photos = (h.photos && h.photos.length ? h.photos : [h.photo]).filter(safeUrl).slice(0, 10);
   const basis = Costs.priceLabel(h);
-  const m = estimate(h);
+  const m = h.missing ? null : estimate(h);
   const facts = [
     h.beds != null && el("span", {}, el("b", {}, String(h.beds)), " bd"),
     h.baths != null && el("span", {}, el("b", {}, String(h.baths)), " ba"),
@@ -705,7 +726,7 @@ function card(h, f) {
   const listed = daysListed(h.list_date), away = distanceTo(h, f.place);
   const meta = [listed != null && el("span", {}, listedText(listed)),
                 away != null && el("span", {}, `${away.toFixed(1)} mi from ${f.place.name}`)];
-  const heart = el("button", { type: "button", class: "heart", "aria-pressed": String(!!h.favorite), "aria-label": (h.favorite ? "Remove from" : "Add to") + " favorites: " + street,
+  const heart = el("button", { type: "button", class: "heart", "aria-pressed": String(!!h.favorite), "aria-label": (h.favorite ? "Remove from saved houses: " : "Save this house: ") + street,
     onclick: () => setFlag(h, "favorite", !h.favorite) });
   heart.append(svg(HEART));
 
@@ -726,8 +747,8 @@ function card(h, f) {
       meta.some(Boolean) && el("div", { class: "meta" }, meta),
       el("div", { class: "tags" }, tagsFor(h)),
       el("div", { class: "foot" },
-        el("a", { class: "seelink", href }, "See details"),
-        el("button", { type: "button", class: "linkbtn", onclick: () => setFlag(h, "hidden", !h.hidden) }, h.hidden ? "Unhide" : "Hide"))));
+        !h.missing && el("a", { class: "seelink", href }, "See details"),
+        !h.missing && el("button", { type: "button", class: "linkbtn", onclick: () => setFlag(h, "hidden", !h.hidden) }, h.hidden ? "Unhide" : "Hide"))));
 }
 
 /* ---------- the list ---------- */
@@ -767,7 +788,7 @@ function activeFilters(f) {
     f.kind && { house: "houses only", townhome: "townhomes only" }[f.kind],
     f.sale && { regular: "regular sales only", auction: "auctions only" }[f.sale],
     f.listed && LISTED_WORDS[f.listed], f.size && `${num(f.size)}+ sq ft`, f.lot && `${num(f.lot)}+ sq ft lot`,
-    f.east && "east of I-95", f.nohoa && "no HOA confirmed", f.favs && "favorites only",
+    f.east && "east of I-95", f.nohoa && "no HOA confirmed", f.favs && "saved houses only",
     f.miles && f.place && `within ${f.miles} mi of ${f.place.name}`,
   ].filter(Boolean);
 }
@@ -981,6 +1002,9 @@ function setMapMode(on) {
 /* ---------- pages: list, one house, costs and help ---------- */
 function setView(name) {
   const list = name === "list";
+  $("tabs").hidden = !list && name !== "saved";
+  for (const t of ["list", "saved"]) t === name ? $("tab-" + t).setAttribute("aria-current", "page") : $("tab-" + t).removeAttribute("aria-current");
+  $("view-saved").hidden = name !== "saved";
   $("view-list-top").hidden = !list;
   $("filters").hidden = !list;
   $("view-list").hidden = !list;
@@ -1001,6 +1025,7 @@ function listingContext() {
 
 function showHouse(key, keepScroll = false) {
   const h = houses.find((x) => x.key === key);
+  openKey = key;
   const page = h ? Listing.render(h, listingContext())
     : el("div", { class: "wide lp" }, el("div", { class: "lp-bar" }, el("button", { type: "button", class: "btn back", onclick: goBack }, "Back to list")),
         el("p", { class: "lp-muted" }, "This house isn't in the list anymore. It may have sold or been taken off the market."));
@@ -1009,6 +1034,83 @@ function showHouse(key, keepScroll = false) {
   setView("house");
   document.title = h ? `${h.street}, ${h.city} | House search` : "House search";
   window.scrollTo(0, keepScroll ? y : 0);
+}
+
+/* ---------- Saved houses: one list, the same for everyone who opens the page ---------- */
+const savedHouses = () => shared ? HouseSaved.rows(saved, houses) : houses.filter((h) => h.favorite);
+
+function showSaved(keepScroll = false) {
+  const list = savedHouses(), f = currentFilters(), y = window.scrollY, was = view;
+  $("view-saved").replaceChildren(
+    el("div", { class: "savedhead" },
+      el("h1", {}, "Saved houses"),
+      el("p", { class: "lede" }, shared ? "Everyone who opens this page sees the same list. Tap the heart on a home to add it. Tap it again to take it off."
+                                       : "These are saved on this device only."),
+      savedProblem && el("p", { class: "err", role: "alert" }, savedProblem)),
+    el("div", { class: "grid" }, list.length ? list.map((h) => card(h, f))
+      : el("div", { class: "empty" }, el("p", {}, "No saved houses yet."), el("a", { class: "btn primary", href: "#/" }, "See all homes"))));
+  setView("saved");
+  document.title = "Saved houses | House search";
+  if (!keepScroll) window.scrollTo(0, was === "house" ? savedY : 0);
+  else window.scrollTo(0, y);
+}
+
+function redraw(key) {                            // after a heart changes; key = null means several did
+  $("savedcount").textContent = num(savedHouses().length);
+  if (view === "list") { render(true); return; }
+  listStale = true;
+  if (view === "saved") showSaved(true);
+  else if (view === "house" && (key == null || key === openKey)) showHouse(openKey, true);
+}
+
+function applySaved(list) {
+  if (JSON.stringify(list) === JSON.stringify(saved)) return;
+  const changed = [...new Set([...Object.keys(list), ...Object.keys(saved)])].filter((k) => !!list[k] !== !!saved[k]);
+  saved = list;
+  for (const h of houses) h.favorite = !!saved[h.key];
+  if (changed.length || view === "saved") redraw(changed.length === 1 ? changed[0] : changed.includes(openKey) ? openKey : "");
+}
+
+const savedError = (err) => err && err.status === 401
+  ? "The saved list's GitHub key stopped working. Saving needs a new key."
+  : "Couldn't reach the saved list. Check your connection and try again.";
+
+let toastTimer = null;
+function toast(text) {
+  $("toast").textContent = text;
+  $("toast").hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { $("toast").hidden = true; }, 6000);
+}
+
+async function syncSaved(oldHearts = []) {
+  if (!shared) return;
+  const had = savedProblem;
+  try {
+    const list = oldHearts.length ? await shared.addAll(oldHearts) : await shared.list();
+    if (oldHearts.length) localStorage.setItem(MOVED, "1");
+    savedProblem = "";
+    if (!shared.busy()) applySaved(list);
+  } catch (err) { savedProblem = savedError(err); }
+  if (savedProblem !== had && view === "saved") showSaved(true);
+}
+
+async function setSaved(h, value) {
+  const before = saved[h.key];
+  const put = (entry) => {
+    saved = { ...saved };
+    if (entry) saved[h.key] = entry; else delete saved[h.key];
+    h.favorite = !!entry;
+    redraw(h.key);
+  };
+  put(value ? { street: h.street, city: h.city, zip: h.zip, price: h.price, at: new Date().toISOString() } : null);
+  try {
+    const list = await shared.set(h, value);
+    if (!shared.busy()) applySaved(list);
+  } catch (err) {
+    put(before);                                  // it didn't save, so don't show it as saved
+    toast(savedError(err));
+  }
 }
 
 function showHelp(keepScroll = false) {
@@ -1042,13 +1144,15 @@ function showList() {
 function route() {
   if (!started) return;
   const m = /^#\/house\/(.+)$/.exec(location.hash);
-  const target = m ? "house" : location.hash === "#/help" ? "help" : "list";
+  const target = m ? "house" : location.hash === "#/help" ? "help" : location.hash === "#/saved" ? "saved" : "list";
   if (view === "list" && target !== "list") listY = window.scrollY;
+  if (view === "saved" && target !== "saved") savedY = window.scrollY;
   if (target === "house") {
     let key = m[1];
     try { key = decodeURIComponent(m[1]); } catch (e) {}
     showHouse(key);
   } else if (target === "help") showHelp();
+  else if (target === "saved") { showSaved(); syncSaved(); }
   else showList();
 }
 
@@ -1057,8 +1161,13 @@ async function refresh() {
   const s = await source.status();
   renderStatus(s);
   if (s.running) { setTimeout(refresh, 2000); return; }
-  const [hs, ps, cs] = await Promise.all([source.houses(), source.places(), source.costs().catch(() => null)]);
+  const [hs, ps, cs, key] = await Promise.all([source.houses(), source.places(), source.costs().catch(() => null), source.shared().catch(() => null)]);
   houses = hs; places = ps;
+  if (key && !shared) shared = HouseSaved.client(key);
+  // Hearts tapped before the list was shared: add them to it once, so nobody has to redo them.
+  const oldHearts = shared && !localStorage.getItem(MOVED) ? houses.filter((h) => h.favorite) : [];
+  if (shared) for (const h of houses) h.favorite = !!saved[h.key] || oldHearts.includes(h);
+  $("savedcount").textContent = num(savedHouses().length);
   if (cs) { costsData = cs; settings = Help.loadSettings(cs); }
   renderPlaces();
   renderQList();
@@ -1066,14 +1175,15 @@ async function refresh() {
   const first = !started;
   started = true;
   if (first || view !== "list") route();
+  syncSaved(oldHearts);
   requestAnimationFrame(fillScreen);
 }
 
 async function setFlag(h, flag, value) {
+  if (flag === "favorite" && shared) return setSaved(h, value);
   await source.flag(h, flag, value);
   h[flag] = value;
-  if (view === "list") render(true);
-  else { listStale = true; if (view === "house") showHouse(h.key, true); }
+  redraw(h.key);
 }
 
 async function unlockWith(code, remember) {
@@ -1137,6 +1247,7 @@ function wireFilters() {
   if (!WIDE.matches && sessionStorage.getItem("house-search-mapmode")) document.body.classList.add("mapmode");
   updateToggle();
   window.addEventListener("hashchange", () => { navigated = true; route(); });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && started) syncSaved(); });   // pick up what others saved
   window.addEventListener("resize", () => { if (document.body.classList.contains("mapmode")) placeMap(); });
 }
 
@@ -1186,7 +1297,7 @@ async function startLocal() {
 
 async function startHosted() {
   $("mode").append(svg(LOCK), el("span", { class: "modetext" }, "Private"), el("button", { class: "linkbtn", id: "lockbtn", hidden: true, onclick: () => {
-    localStorage.removeItem("house-search-code"); hosted.data = null; showLock("Locked. This device forgot the code.");
+    localStorage.removeItem("house-search-code"); hosted.data = null; shared = null; saved = {}; showLock("Locked. This device forgot the code.");
   } }, "Lock"));
   $("lockform").addEventListener("submit", async (e) => {
     e.preventDefault();
