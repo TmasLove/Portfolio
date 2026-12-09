@@ -156,13 +156,15 @@ window.initBrick=function(root){
     if(!launched&&balls[0]&&balls[0].main){balls[0].x=paddleX+paddleW/2;balls[0].y=paddleY-R-1}
     hue=(hue+2*dt)%360;
     if(launched){
-      for(var i=balls.length-1;i>=0;i--){var b=balls[i];b.trail.push(b.x,b.y);if(b.trail.length>16)b.trail.splice(0,2);if(stepBall(b,sp))balls.splice(i,1);if(state!=='play')return}
+      var lvB=level; /* clearing a level swaps in new balls and bricks: stop this frame there */
+      for(var i=balls.length-1;i>=0;i--){var b=balls[i];b.trail.push(b.x,b.y);if(b.trail.length>16)b.trail.splice(0,2);if(stepBall(b,sp))balls.splice(i,1);if(state!=='play'||level!==lvB)return}
       chaos.forEach(function(c){
+        if(state!=='play'||level!==lvB)return;
         if(c.wait>0){c.wait-=sec;if(c.wait<=0)sfx.chaos();return}
         c.trail.push(c.x,c.y);if(c.trail.length>12)c.trail.splice(0,2);
         if(stepBall(c,sp)){var n=newChaos();c.x=n.x;c.y=n.y;c.dx=n.dx;c.dy=n.dy;c.wait=1.2;c.trail=[]}
       });
-      if(state!=='play')return;
+      if(state!=='play'||level!==lvB)return;
       /* the white main ball is the one that matters (Tommy): extras from 3 BALLS can fall out freely */
       if(!balls.some(function(b){return b.main})){
         lives--;sfx.lose();kick(6);

@@ -377,7 +377,7 @@ function wireContact(body){
    the page has finished, when the browser is idle. A game tapped before then starts the load right away and
    opens as soon as its script has arrived. async=false keeps them in this order (paint.js needs trace.js,
    cycles.js needs cycles3d.js). */
-var GAME_SCRIPTS=['/trace.js?v=20261001a','/paint.js?v=20261001a','/brick.js?v=20261209a','/cycles3d.js?v=20261001a','/cycles.js?v=20261001a','/meme.js?v=20261001a','/lr.js?v=20261001a'];
+var GAME_SCRIPTS=['/trace.js?v=20261001a','/paint.js?v=20261001a','/brick.js?v=20261209b','/cycles3d.js?v=20261001a','/cycles.js?v=20261001a','/meme.js?v=20261001a','/lr.js?v=20261001a'];
 var scriptsReady=false,scriptsStarted=false,scriptsWaiting=[];
 function loadScripts(){
   if(scriptsStarted)return;scriptsStarted=true;
