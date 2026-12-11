@@ -65,7 +65,7 @@ h2{font-size:clamp(2rem,5vw,3.4rem);letter-spacing:-.03em}
 .lb img{max-width:100%;max-height:100%;border-radius:10px;box-shadow:0 30px 80px rgba(0,0,0,.6)}
 .lb p{position:absolute;left:0;right:0;bottom:22px;text-align:center;margin:0;color:#ddd;font-size:.92rem;padding:0 60px}
 .lb button{position:absolute;width:48px;height:48px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:rgba(20,22,25,.8);color:#fff;font:600 1.3rem/1 system-ui;cursor:pointer}
-.lb .x{top:14px;right:14px}.lb .prev{left:14px;top:50%}.lb .next{right:14px;top:50%}
+.lb .x{top:14px;right:14px}.lb[data-single] .prev,.lb[data-single] .next{display:none}.lb .prev{left:14px;top:50%}.lb .next{right:14px;top:50%}
 .timeline{list-style:none;margin:0;padding:0 0 0 26px;position:relative}
 .timeline::before{content:"";position:absolute;left:7px;top:8px;bottom:8px;width:2px;background:linear-gradient(var(--line),var(--accent),var(--line))}
 .timeline li{position:relative;padding:0 0 28px 22px}
@@ -102,6 +102,13 @@ footer b{color:var(--text);font:700 1.1rem "Space Grotesk",sans-serif;margin-rig
 .sale-body{padding:20px 22px 22px;display:flex;flex-direction:column;gap:8px;flex:1}
 .sale-body h3{font-size:1.45rem}.sale-body p{margin:0;color:#cfcbc4}.sale-body .meta{color:var(--muted);font-size:.88rem}
 .sale-body .btn{align-self:flex-start;margin:8px 0 0}
+.sale-img.zoom{all:unset;display:block;aspect-ratio:16/10;overflow:hidden;cursor:zoom-in;background:#1d1f23}
+.sale-img.zoom img{width:100%;height:100%;object-fit:cover;object-position:50% 55%;display:block}
+.thumbs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:8px 8px 0}
+.thumbs .th{all:unset;cursor:pointer;aspect-ratio:1/1;border-radius:9px;overflow:hidden;opacity:.6;outline:2px solid transparent;transition:opacity .2s}
+.thumbs .th img{width:100%;height:100%;object-fit:cover;display:block}
+.thumbs .th.on,.thumbs .th:hover{opacity:1;outline-color:var(--accent)}
+.thumbs .th:focus-visible,.sale-img.zoom:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .offer{position:relative;margin-top:14px;background:var(--card);border:1px solid rgba(240,180,76,.28);border-radius:18px;padding:22px;display:grid;gap:12px}
 .offer h3{font-size:1.3rem}
 .offer .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -182,8 +189,8 @@ footer b{color:var(--text);font:700 1.1rem "Space Grotesk",sans-serif;margin-rig
 <section id="sale" aria-labelledby="sale-h">
 <div class="head rv"><span class="n">04</span><div><h2 id="sale-h">For sale or trade</h2><p>Parts off the car. Pickup in Miami, FL. Make an offer and I'll get back to you.</p></div></div>
 <div class="grid2">
-<article class="sale rv"><div class="sale-img"><img src="/mk7/img/splash-wheel-540w.webp" srcset="/mk7/img/splash-wheel-540w.webp 540w, /mk7/img/splash-wheel-1080w.webp 1080w" sizes="(max-width:860px) 100vw, 540px" width="1080" height="1080" loading="lazy" alt="One of the three-piece BBS RS wheels on the car in 2022"></div>
-<div class="sale-body"><span class="tag">For sale or trade</span><h3>BBS RS, three-piece set</h3><p>The set from the Ivory era, with new lips from Wheel Flip and a rebuild by Volkwerkes MIA in 2022. Open to selling, or trading for other three-piece wheels.</p><p class="meta">Pickup in Miami, FL</p><button class="btn primary" type="button" data-offer="BBS RS three-piece set">Make an offer</button></div></article>
+<article class="sale rv"><button type="button" class="sale-img zoom" aria-label="See this photo full screen"><img class="main" src="/mk7/img/bbs-off-car-1080w.webp" width="1500" height="2000" loading="lazy" alt="The BBS RS set off the car, on tires, at home"></button><div class="thumbs"><button type="button" class="th on" data-src="/mk7/img/bbs-off-car-1080w.webp" data-alt="The BBS RS set off the car, on tires, at home" aria-label="Show photo: The BBS RS set off the car, on tires, at home"><img src="/mk7/img/bbs-off-car-540w.webp" alt="" width="1500" height="2000" loading="lazy"></button><button type="button" class="th" data-src="/mk7/img/bbs-side-1080w.webp" data-alt="The GTI on the BBS RS set, side view" aria-label="Show photo: The GTI on the BBS RS set, side view"><img src="/mk7/img/bbs-side-540w.webp" alt="" width="1179" height="750" loading="lazy"></button><button type="button" class="th" data-src="/mk7/img/bbs-show-1080w.webp" data-alt="Front wheel at a car show, white BBS RS with polished lip and gold hardware" aria-label="Show photo: Front wheel at a car show, white BBS RS with polished lip and gold hardware"><img src="/mk7/img/bbs-show-540w.webp" alt="" width="1600" height="847" loading="lazy"></button><button type="button" class="th" data-src="/mk7/img/bbs-front-1080w.webp" data-alt="Front three-quarter view of the GTI on the BBS RS set" aria-label="Show photo: Front three-quarter view of the GTI on the BBS RS set"><img src="/mk7/img/bbs-front-540w.webp" alt="" width="1125" height="1400" loading="lazy"></button></div>
+<div class="sale-body"><span class="tag">For sale or trade</span><h3>BBS RS, three-piece set</h3><p>The set from the Ivory era: white faces, polished lips and gold hardware, with new lips from Wheel Flip and a rebuild by Volkwerkes MIA in 2022. Open to selling, or trading for other three-piece wheels.</p><p class="meta">Pickup in Miami, FL</p><button class="btn primary" type="button" data-offer="BBS RS three-piece set">Make an offer</button></div></article>
 <article class="sale rv"><div class="sale-img none"><span>Corbeau</span><small>Photos on request</small></div>
 <div class="sale-body"><span class="tag">For sale</span><h3>Corbeau track seat</h3><p>Came out of the car. Ask for photos and details when you send an offer.</p><p class="meta">Pickup in Miami, FL</p><button class="btn primary" type="button" data-offer="Corbeau track seat">Make an offer</button></div></article>
 </div>
@@ -235,14 +242,18 @@ document.documentElement.classList.add('js');
   else els.forEach(function(e){e.classList.add('in')});
   /* photo viewer: click a photo, arrows or swipe to move, Esc to close */
   var figs=[].slice.call(document.querySelectorAll('#gallery figure')),lb=document.getElementById('lb'),im=lb.querySelector('img'),cap=lb.querySelector('p'),i=0,last=null;
-  function show(n){i=(n+figs.length)%figs.length;var s=figs[i].querySelector('img');im.src=s.getAttribute('src').replace(/\.jpg$/,'-1080w.webp');im.alt=s.alt;var c=figs[i].querySelector('figcaption');cap.textContent=c.querySelector('b').textContent+'. '+c.lastChild.textContent}
+  function show(n){delete lb.dataset.single;i=(n+figs.length)%figs.length;var s=figs[i].querySelector('img');im.src=s.getAttribute('src').replace(/\.jpg$/,'-1080w.webp');im.alt=s.alt;var c=figs[i].querySelector('figcaption');cap.textContent=c.querySelector('b').textContent+'. '+c.lastChild.textContent}
   function open(n){last=document.activeElement;show(n);lb.hidden=false;document.body.style.overflow='hidden';lb.querySelector('.x').focus()}
   function close(){lb.hidden=true;document.body.style.overflow='';if(last)last.focus()}
   figs.forEach(function(f,n){var b=document.createElement('button');b.type='button';b.setAttribute('aria-label','Open photo: '+f.querySelector('img').alt);b.addEventListener('click',function(){open(n)});f.appendChild(b)});
   lb.querySelector('.x').onclick=close;lb.querySelector('.prev').onclick=function(){show(i-1)};lb.querySelector('.next').onclick=function(){show(i+1)};
   lb.addEventListener('click',function(e){if(e.target===lb)close()});
-  document.addEventListener('keydown',function(e){if(lb.hidden)return;if(e.key==='Escape')close();if(e.key==='ArrowLeft')show(i-1);if(e.key==='ArrowRight')show(i+1)});
+  document.addEventListener('keydown',function(e){if(lb.hidden)return;if(e.key==='Escape')close();if(lb.dataset.single)return;if(e.key==='ArrowLeft')show(i-1);if(e.key==='ArrowRight')show(i+1)});
   var x0=null;lb.addEventListener('touchstart',function(e){x0=e.touches[0].clientX},{passive:true});lb.addEventListener('touchend',function(e){if(x0===null)return;var dx=e.changedTouches[0].clientX-x0;if(Math.abs(dx)>40)show(i+(dx<0?1:-1));x0=null});
+  /* listing photos: thumbnails swap the main photo; the main photo opens full screen */
+  document.querySelectorAll('.sale').forEach(function(card){var main=card.querySelector('img.main');if(!main)return;
+    card.querySelectorAll('.th').forEach(function(t){t.addEventListener('click',function(){main.src=t.dataset.src;main.alt=t.dataset.alt;card.querySelectorAll('.th').forEach(function(x){x.classList.toggle('on',x===t)})})});
+    card.querySelector('.zoom').addEventListener('click',function(){last=document.activeElement;im.src=main.src;im.alt=main.alt;cap.textContent=main.alt+'. For sale or trade, pickup in Miami, FL.';lb.hidden=false;lb.dataset.single='1';document.body.style.overflow='hidden';lb.querySelector('.x').focus()})});
   /* offers: the Make an offer buttons pick the item and jump to the form; it sends through FormSubmit like the contact page */
   var form=document.getElementById('offer'),st=form.querySelector('.status'),sel=form.querySelector('[name=item]'),trade=form.querySelector('.trade');
   function syncTrade(){trade.style.display=/BBS/.test(sel.value)?'':'none'}sel.addEventListener('change',syncTrade);syncTrade();
