@@ -95,6 +95,25 @@ h2{font-size:clamp(2rem,5vw,3.4rem);letter-spacing:-.03em}
 .btn.primary{background:var(--accent);color:#16181b;border-color:var(--accent)}.btn.primary:hover{background:#ffc867;color:#16181b}
 footer{margin-top:60px;padding:26px 0 44px;border-top:1px solid var(--line);color:var(--muted);font-size:.86rem;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 footer b{color:var(--text);font:700 1.1rem "Space Grotesk",sans-serif;margin-right:10px}
+.sale{display:flex;flex-direction:column;background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.sale-img{aspect-ratio:16/10;overflow:hidden;background:#1d1f23}.sale-img img{width:100%;height:100%;object-fit:cover;display:block}
+.sale-img.none{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:radial-gradient(circle at 50% 40%,#2a2d33,#15171a)}
+.sale-img.none span{font:700 2.4rem "Space Grotesk",sans-serif;letter-spacing:-.02em;color:var(--ivory);opacity:.85}.sale-img.none small{color:var(--muted)}
+.sale-body{padding:20px 22px 22px;display:flex;flex-direction:column;gap:8px;flex:1}
+.sale-body h3{font-size:1.45rem}.sale-body p{margin:0;color:#cfcbc4}.sale-body .meta{color:var(--muted);font-size:.88rem}
+.sale-body .btn{align-self:flex-start;margin:8px 0 0}
+.offer{position:relative;margin-top:14px;background:var(--card);border:1px solid rgba(240,180,76,.28);border-radius:18px;padding:22px;display:grid;gap:12px}
+.offer h3{font-size:1.3rem}
+.offer .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.offer label{display:grid;gap:6px;color:var(--muted);font:600 .8rem "Space Grotesk",sans-serif;letter-spacing:.04em}
+.offer input,.offer select,.offer textarea{width:100%;min-height:46px;padding:10px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:#0f1113;color:var(--text);font:400 1rem Archivo,system-ui,sans-serif}
+.offer textarea{min-height:90px;resize:vertical}
+.offer input:focus,.offer select:focus,.offer textarea:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:transparent}
+.offer .send{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.offer .send .btn{margin:0}
+.offer .status{color:var(--muted);font-size:.92rem}.offer .status.ok{color:#7fd39a}.offer .status.bad{color:#ff8a7a}
+.offer .fine{margin:0;color:var(--muted);font-size:.85rem}
+.offer.flash{animation:flash 1.2s ease}@keyframes flash{30%{border-color:var(--accent);box-shadow:0 0 0 4px rgba(240,180,76,.25)}}
+@media (max-width:860px){.offer .row{grid-template-columns:1fr}}
 .js .rv{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1)}
 .js .rv.in{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){.js .rv{opacity:1;transform:none;transition:none}.hero img.bg,.pill i{animation:none;transform:none}.card,.box,.gallery img{transition:none}}
@@ -111,7 +130,7 @@ footer b{color:var(--text);font:700 1.1rem "Space Grotesk",sans-serif;margin-rig
 <span class="pill"><i></i>In the shop: new wrap in progress</span>
 <h1><span class="big">TCAT MK7</span><span class="small">My bagged 2017 VW GTI</span></h1>
 <p class="lead">It sits on Airlift 3P air suspension, rolls on 3SDM 0.06 wheels day to day, runs a Stage 2 EQT tune with full bolt-ons, and wore Ivory 3M for its best-known look. As of December 2026 it's back in the shop for a brand-new wrap.</p>
-<a class="scroll" href="#sheet">Build sheet ↓</a>
+<a class="scroll" href="#sheet">Build sheet ↓</a> <a class="scroll" href="#sale" style="margin-left:22px;color:var(--accent)">For sale ↓</a>
 </div>
 </header>
 
@@ -160,8 +179,28 @@ footer b{color:var(--text);font:700 1.1rem "Space Grotesk",sans-serif;margin-rig
 </ol>
 </section>
 
+<section id="sale" aria-labelledby="sale-h">
+<div class="head rv"><span class="n">04</span><div><h2 id="sale-h">For sale or trade</h2><p>Parts off the car. Pickup in Miami, FL. Make an offer and I'll get back to you.</p></div></div>
+<div class="grid2">
+<article class="sale rv"><div class="sale-img"><img src="/mk7/img/splash-wheel-540w.webp" srcset="/mk7/img/splash-wheel-540w.webp 540w, /mk7/img/splash-wheel-1080w.webp 1080w" sizes="(max-width:860px) 100vw, 540px" width="1080" height="1080" loading="lazy" alt="One of the three-piece BBS RS wheels on the car in 2022"></div>
+<div class="sale-body"><span class="tag">For sale or trade</span><h3>BBS RS, three-piece set</h3><p>The set from the Ivory era, with new lips from Wheel Flip and a rebuild by Volkwerkes MIA in 2022. Open to selling, or trading for other three-piece wheels.</p><p class="meta">Pickup in Miami, FL</p><button class="btn primary" type="button" data-offer="BBS RS three-piece set">Make an offer</button></div></article>
+<article class="sale rv"><div class="sale-img none"><span>Corbeau</span><small>Photos on request</small></div>
+<div class="sale-body"><span class="tag">For sale</span><h3>Corbeau track seat</h3><p>Came out of the car. Ask for photos and details when you send an offer.</p><p class="meta">Pickup in Miami, FL</p><button class="btn primary" type="button" data-offer="Corbeau track seat">Make an offer</button></div></article>
+</div>
+<form class="offer rv" id="offer" novalidate>
+<h3>Make an offer</h3>
+<div class="row"><label>Item<select name="item" required><option>BBS RS three-piece set</option><option>Corbeau track seat</option></select></label><label>Your offer<input name="offer" placeholder="$ or best offer" required maxlength="40"></label></div>
+<div class="row"><label>Name<input name="name" autocomplete="name" required maxlength="80"></label><label>Email or Instagram<input name="contact" placeholder="you@email.com or @handle" required maxlength="120"></label></div>
+<label class="trade">Want to trade? What three-piece wheels do you have<input name="trade" placeholder="Optional" maxlength="200"></label>
+<label>Anything else<textarea name="message" rows="3" maxlength="1000" placeholder="Optional"></textarea></label>
+<input type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
+<div class="send"><button class="btn primary" type="submit">Send offer</button><span class="status" aria-live="polite"></span></div>
+<p class="fine">Goes straight to my inbox. You can also DM <a href="https://www.instagram.com/tcat_mk7/" rel="noopener" target="_blank">@tcat_mk7</a>.</p>
+</form>
+</section>
+
 <section aria-labelledby="sponsors-h">
-<div class="head rv"><span class="n">04</span><div><h2 id="sponsors-h">Sponsors</h2><p>The brands backing the build.</p></div></div>
+<div class="head rv"><span class="n">05</span><div><h2 id="sponsors-h">Sponsors</h2><p>The brands backing the build.</p></div></div>
 <div class="grid2">
 <div class="box feature rv"><span class="tag">Sponsor</span><h3>Versatile Custom</h3><p>Versatile Custom sponsors the car and is doing work on it right now.</p><p class="links"><a href="https://versatilecustom.com" rel="noopener" target="_blank">versatilecustom.com ↗</a><a href="https://www.instagram.com/versatile_custom/" rel="noopener" target="_blank">@versatile_custom ↗</a></p></div>
 <div class="box rv"><span class="tag">Sponsor</span><h3>Lowered Empire</h3><p>Made the windshield banner the car wore in the Ivory era. Use code <span class="code">tomcat</span> for a discount.</p><p class="links"><a href="https://www.instagram.com/loweredempire/" rel="noopener" target="_blank">@loweredempire ↗</a></p></div>
@@ -169,7 +208,7 @@ footer b{color:var(--text);font:700 1.1rem "Space Grotesk",sans-serif;margin-rig
 </section>
 
 <section aria-labelledby="shops-h">
-<div class="head rv"><span class="n">05</span><div><h2 id="shops-h">Shops I recommend</h2><p>Places I've taken the car myself, by what they're good for.</p></div></div>
+<div class="head rv"><span class="n">06</span><div><h2 id="shops-h">Shops I recommend</h2><p>Places I've taken the car myself, by what they're good for.</p></div></div>
 <div class="grid3">
 <div class="box rv"><span class="tag">Wraps and custom liveries</span><h3>Versatile Custom</h3><p>Who I'd send anyone for a wrap or a custom livery. Miami.</p><p class="links"><a href="https://versatilecustom.com" rel="noopener" target="_blank">versatilecustom.com ↗</a></p></div>
 <div class="box rv"><span class="tag">Wheel lips</span><h3>Wheel Flip</h3><p>Made the new lips for my BBS RS wheels in 2022.</p><p class="links"><a href="https://www.instagram.com/wheelflip/" rel="noopener" target="_blank">@wheelflip ↗</a></p></div>
@@ -204,6 +243,23 @@ document.documentElement.classList.add('js');
   lb.addEventListener('click',function(e){if(e.target===lb)close()});
   document.addEventListener('keydown',function(e){if(lb.hidden)return;if(e.key==='Escape')close();if(e.key==='ArrowLeft')show(i-1);if(e.key==='ArrowRight')show(i+1)});
   var x0=null;lb.addEventListener('touchstart',function(e){x0=e.touches[0].clientX},{passive:true});lb.addEventListener('touchend',function(e){if(x0===null)return;var dx=e.changedTouches[0].clientX-x0;if(Math.abs(dx)>40)show(i+(dx<0?1:-1));x0=null});
+  /* offers: the Make an offer buttons pick the item and jump to the form; it sends through FormSubmit like the contact page */
+  var form=document.getElementById('offer'),st=form.querySelector('.status'),sel=form.querySelector('[name=item]'),trade=form.querySelector('.trade');
+  function syncTrade(){trade.style.display=/BBS/.test(sel.value)?'':'none'}sel.addEventListener('change',syncTrade);syncTrade();
+  document.querySelectorAll('[data-offer]').forEach(function(b){b.addEventListener('click',function(){sel.value=b.dataset.offer;syncTrade();form.scrollIntoView({behavior:'smooth',block:'center'});form.classList.remove('flash');void form.offsetWidth;form.classList.add('flash');setTimeout(function(){form.querySelector('[name=offer]').focus({preventScroll:true})},450)})});
+  form.addEventListener('submit',function(e){
+    e.preventDefault();var v=function(n){return (form.querySelector('[name='+n+']').value||'').trim()};
+    var miss=['offer','name','contact'].filter(function(n){return !v(n)});
+    if(miss.length){st.className='status bad';st.textContent='Add your offer, your name, and an email or Instagram so I can reply.';form.querySelector('[name='+miss[0]+']').focus();return}
+    var b=form.querySelector('[type=submit]');b.disabled=true;st.className='status';st.textContent='Sending…';
+    var c=v('contact'),body={_subject:'Offer: '+v('item')+' ('+v('offer')+')',Item:v('item'),Offer:v('offer'),Name:v('name'),Contact:c,Trade:v('trade')||'-',Message:v('message')||'-',_template:'table',_captcha:'false',_honey:v('_honey')};
+    if(/@.+\./.test(c)&&!/^@/.test(c))body._replyto=c;
+    fetch('https://formsubmit.co/ajax/hi@tommyroldan.com',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(body)})
+      .then(function(r){return r.json().catch(function(){return{}}).then(function(j){if(!r.ok||String(j.success)!=='true')throw 0})})
+      .then(function(){st.className='status ok';st.textContent='Sent. I\'ll get back to you soon.';form.reset();syncTrade()})
+      .catch(function(){st.className='status bad';st.textContent='That didn\'t go through. DM @tcat_mk7 on Instagram instead.'})
+      .then(function(){b.disabled=false});
+  });
 })();
 </script>
 </body></html>
