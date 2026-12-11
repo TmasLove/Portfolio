@@ -74,6 +74,28 @@ h2{font-size:clamp(2rem,5vw,3.4rem);letter-spacing:-.03em}
 .lb p{position:absolute;left:0;right:0;bottom:22px;text-align:center;margin:0;color:#ddd;font-size:.92rem;padding:0 60px}
 .lb button{position:absolute;width:48px;height:48px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:rgba(20,22,25,.8);color:#fff;font:600 1.3rem/1 system-ui;cursor:pointer}
 .lb .x{top:14px;right:14px}.lb[data-single] .prev,.lb[data-single] .next{display:none}.lb .prev{left:14px;top:50%}.lb .next{right:14px;top:50%}
+.poll{margin-top:18px;background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:18px;padding:24px}
+.poll-h h3{font-size:1.45rem;color:#fff}.poll-h p{margin:6px 0 16px;color:var(--muted)}
+.poll .opts{display:flex;flex-wrap:wrap;gap:10px}
+.poll .opts button{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:9px;padding:10px 16px 10px 10px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.03);font:600 .92rem Archivo,sans-serif;color:var(--text);transition:border-color .2s,background .2s}
+.poll .opts button:hover{border-color:rgba(240,180,76,.45)}
+.poll .opts button[aria-checked=true]{border-color:var(--accent);background:rgba(240,180,76,.12)}
+.poll .opts button:focus-visible,.poll .vote:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.poll i{width:22px;height:22px;border-radius:50%;border:1px solid rgba(255,255,255,.25);flex:none}
+.poll i.rb{background:conic-gradient(#e94b4b,#f0b44c,#7cc36a,#16a7cf,#8a5cf0,#e94b4b)}
+.poll .guess{display:block;margin-top:14px;font:700 .7rem "Space Grotesk",sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.poll .guess[hidden]{display:none}
+.poll input{display:block;width:100%;max-width:340px;margin-top:6px;padding:11px 14px;border-radius:10px;border:1px solid var(--line);background:#0e0f12;color:var(--text);font:400 1rem Archivo,sans-serif;letter-spacing:0;text-transform:none}
+.poll input:focus{outline:none;border-color:var(--accent)}
+.poll .vote{all:unset;cursor:pointer;display:inline-block;margin-top:16px;padding:12px 20px;border-radius:999px;background:var(--accent);color:#111;font:700 .9rem "Space Grotesk",sans-serif}
+.poll .vote:disabled{opacity:.4;cursor:default}
+.poll .msg{margin:10px 0 0;color:#f08a7a;font-size:.9rem;min-height:1px}
+.poll .res .row{margin-bottom:12px}
+.poll .res .top{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:600;font-size:.95rem;margin-bottom:5px}
+.poll .res .top span{display:inline-flex;align-items:center;gap:9px}.poll .res .top em{white-space:nowrap;font-style:normal;color:var(--accent);font:700 .66rem "Space Grotesk",sans-serif;letter-spacing:.1em;text-transform:uppercase;border:1px solid rgba(240,180,76,.5);border-radius:999px;padding:2px 8px}
+.poll .res .bar{height:8px;border-radius:99px;background:rgba(255,255,255,.06);overflow:hidden}.poll .res .bar b{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--accent),#f6d28f);width:0;transition:width .9s cubic-bezier(.2,.7,.2,1)}
+.poll .res .mine .bar b{background:linear-gradient(90deg,#fff,var(--ivory))}
+.poll .res .tot{margin:4px 0 0;color:var(--muted);font-size:.88rem}
 .timeline{list-style:none;margin:0;padding:0 0 0 26px;position:relative}
 .timeline::before{content:"";position:absolute;left:7px;top:8px;bottom:8px;width:2px;background:linear-gradient(var(--line),var(--accent),var(--line))}
 .timeline li{position:relative;padding:0 0 28px 22px}
@@ -193,6 +215,22 @@ footer b{color:var(--text);font:700 1.1rem "Space Grotesk",sans-serif;margin-rig
 <li class="now rv"><span>Dec 2026 · now</span><b>Back in the shop</b><p>Being wrapped again right now. The new color stays under wraps until the reveal.</p></li>
 <li class="rv"><span>Soon</span><b>The reveal</b><p>New color, same stance. New photos go up here as soon as they're posted, and the Ivory gallery stays as the archive.</p></li>
 </ol>
+<div class="poll rv" id="poll" aria-live="polite">
+<div class="poll-h"><h3>Guess the new color</h3><p>One vote each. You'll see how everyone else guessed right after.</p></div>
+<form id="poll-form">
+<div class="opts" role="radiogroup" aria-label="Wrap color guesses">
+<button type="button" role="radio" aria-checked="false" data-c="khaki-green"><i style="background:#7d7f57"></i>Khaki Green</button>
+<button type="button" role="radio" aria-checked="false" data-c="nardo-grey"><i style="background:#8b8e8f"></i>Nardo Grey</button>
+<button type="button" role="radio" aria-checked="false" data-c="gloss-white"><i style="background:#f6f5f1"></i>Gloss White</button>
+<button type="button" role="radio" aria-checked="false" data-c="miami-blue"><i style="background:#16a7cf"></i>Miami Blue</button>
+<button type="button" role="radio" aria-checked="false" data-c="other"><i class="rb"></i>Something else</button>
+</div>
+<label class="guess" hidden>Your guess<input name="guess" maxlength="40" autocomplete="off" placeholder="Type a color"></label>
+<button class="vote" type="submit" disabled>Lock in my guess</button>
+<p class="msg" role="status"></p>
+</form>
+<div class="res" hidden></div>
+</div>
 </section>
 
 <section id="sale" aria-labelledby="sale-h">
@@ -280,6 +318,33 @@ document.documentElement.classList.add('js');
       .catch(function(){st.className='status bad';st.textContent='That didn\'t go through. DM @tcat_mk7 on Instagram instead.'})
       .then(function(){b.disabled=false});
   });
+})();
+</script>
+<script>
+(function(){
+  var API='https://tommyroldan-wall.troldan92.workers.dev/api/poll/mk7-wrap',root=document.getElementById('poll');if(!root)return;
+  var form=document.getElementById('poll-form'),res=root.querySelector('.res'),btns=[].slice.call(form.querySelectorAll('.opts button')),guess=form.querySelector('.guess'),inp=form.querySelector('input'),go=form.querySelector('.vote'),msg=form.querySelector('.msg'),pick=null;
+  var names={'khaki-green':'Khaki Green','nardo-grey':'Nardo Grey','gloss-white':'Gloss White','miami-blue':'Miami Blue','other':'Something else'};
+  function sw(c){var b=form.querySelector('[data-c="'+c+'"] i');return b?b.outerHTML:''}
+  function ready(){go.disabled=!pick||(pick==='other'&&!inp.value.trim())}
+  btns.forEach(function(b){b.addEventListener('click',function(){pick=b.dataset.c;btns.forEach(function(x){x.setAttribute('aria-checked',x===b?'true':'false')});guess.hidden=pick!=='other';if(pick==='other')inp.focus();msg.textContent='';ready()})});
+  inp.addEventListener('input',ready);
+  function show(d){
+    var opts=d.options||Object.keys(names),t=d.total||0,h='';
+    opts.forEach(function(c){var n=(d.counts&&d.counts[c])||0,pc=t?Math.round(n*100/t):0;
+      h+='<div class="row'+(c===d.voted?' mine':'')+'"><div class="top"><span>'+sw(c)+names[c]+(c===d.voted?' <em>Your guess</em>':'')+'</span><span>'+pc+'%</span></div><div class="bar"><b data-w="'+pc+'"></b></div></div>'});
+    h+='<p class="tot">'+t+(t===1?' guess':' guesses')+' so far. The real color shows up here at the reveal.</p>';
+    res.innerHTML=h;form.hidden=true;res.hidden=false;root.querySelector('.poll-h p').textContent='Here\'s how everyone has guessed so far.';
+    requestAnimationFrame(function(){requestAnimationFrame(function(){[].forEach.call(res.querySelectorAll('.bar b'),function(b){b.style.width=b.dataset.w+'%'})})});
+    try{localStorage.setItem('mk7poll',d.voted||'')}catch(e){}
+  }
+  var mine=null;try{mine=localStorage.getItem('mk7poll')}catch(e){}
+  fetch(API).then(function(r){return r.json()}).then(function(d){if(!d.voted&&mine)d.voted=mine;if(d.voted)show(d)}).catch(function(){});
+  form.addEventListener('submit',function(e){e.preventDefault();if(go.disabled)return;go.disabled=true;msg.textContent='';
+    fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({choice:pick,guess:pick==='other'?inp.value:''})})
+      .then(function(r){return r.json().then(function(d){return{ok:r.ok||r.status===409,d:d}})})
+      .then(function(x){if(x.ok&&x.d.counts)show(x.d);else{msg.textContent=x.d.error||'That did not go through. Try again.';ready()}})
+      .catch(function(){msg.textContent='Could not reach the poll right now. Try again in a minute.';ready()})});
 })();
 </script>
 </body></html>
