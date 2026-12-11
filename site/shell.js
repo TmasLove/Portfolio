@@ -104,6 +104,7 @@ var DOCK=[
  {key:'paint',label:'Paint',art:'paint'},
  {key:'guestbook',label:'Guestbook',art:'guestbook'},
  {key:'littleriver',label:'Little River',icon:'/assets/icons/dock-littleriver.png',fit:'cover',init:'L'},
+ {key:'mk7',label:'TCAT MK7',icon:'/assets/icons/dock-mk7.png',fit:'cover',init:'T'},
  {key:'terminal',label:'Terminal',art:'terminal'},
  {key:'trash',label:'Trash',icon:'/assets/icons/dock-trash.png',fit:'plain',init:'T'}
 ];
@@ -203,7 +204,7 @@ tick();setInterval(tick,30000);
 /* ---------- menu bar ---------- */
 var menubar=document.getElementById('menubar');
 var MENUS={
- apple:[['About Tommy',function(){openAbout()}],['Work',function(){openWork('work')}],['Tools',function(){openPage('tools')}],['Contact',function(){openPage('contact')}],null,['Little River',function(){openApp('littleriver')}],['Launchpad','F4',function(){openLP()}],['Spotlight','⌘K',function(){openSpot()}],['Mission Control','F3',function(){TR.extras&&TR.extras.openMission()}],null,['Stickies',function(){TR.extras&&TR.extras.openStickies()}],['Take the tour',function(){TR.extras&&TR.extras.startTour()}],null,['Restart…',function(){location.reload()}]],
+ apple:[['About Tommy',function(){openAbout()}],['Work',function(){openWork('work')}],['Tools',function(){openPage('tools')}],['Contact',function(){openPage('contact')}],null,['Little River',function(){openApp('littleriver')}],['TCAT MK7',function(){openApp('mk7')}],['Launchpad','F4',function(){openLP()}],['Spotlight','⌘K',function(){openSpot()}],['Mission Control','F3',function(){TR.extras&&TR.extras.openMission()}],null,['Stickies',function(){TR.extras&&TR.extras.openStickies()}],['Take the tour',function(){TR.extras&&TR.extras.startTour()}],null,['Restart…',function(){location.reload()}]],
  go:[['Work',function(){openWork('work')}],['About',function(){openAbout()}],['Tools',function(){openPage('tools')}],['Contact',function(){openPage('contact')}],null,['Brave Browser',function(){openApp('brave')}],['Music',function(){openApp('music')}],['Paint',function(){openApp('paint')}],['Brick Breaker',function(){openApp('brick')}],['Armagetron',function(){openApp('arena')}],['Meme Maker',function(){openApp('meme')}],['Guestbook',function(){openApp('guestbook')}],['Stickies',function(){openApp('stickies')}],['Terminal',function(){openApp('terminal')}],['Trash',function(){openApp('trash')}],null,['FAQ',function(){openPage('faq')}],['Privacy policy',function(){window.open('/privacy.html','_blank','noopener')}]],
  window:function(){var items=[['Show Desktop',function(){TR.extras&&TR.extras.showDesktop()}],['Minimize',function(){var t=topWin();if(t)minimize(t)}],['Zoom',function(){var t=topWin();if(t)toggleMax(t)}],['Close',function(){var t=topWin();if(t)closeWindow(t.key)}],null];var keys=Object.keys(openMap);if(!keys.length)items.push(['No open windows',null]);keys.forEach(function(k){var w=openMap[k];items.push([(w.el.classList.contains('min')?'◇ ':'')+w.title,function(){restore(w)}])});return items},
  help:[['Keyboard: ⌘K Spotlight · Esc closes · drag a window edge to resize',null],['Every project opens the real site: "Open ↗" inside its case file',null],null,['Email Tommy',function(){openPage('contact')}]]
@@ -341,6 +342,7 @@ function wire(host){
     var a=e.target.closest('a[href]');if(!a)return;
     var href=a.getAttribute('href');
     if(a.classList.contains('js-embed')){e.preventDefault();embedInto(host,href,a.dataset.shot||'',a.dataset.embed!=='no');return}
+    if(/^\/mk7\/?$/.test(href)){e.preventDefault();openApp('mk7');return}
     if(/^\//.test(href)&&!a.target){e.preventDefault();if(host.el)loadPage(host,href);else loadPage(body,href);return}
   });
 }
@@ -396,7 +398,7 @@ function openApp(key){
   if(isPhone())return openSheet(key);
   var app=appByKey(key);
   if(app){var w=createWindow(key,app.title,{w:760,h:580,appName:app.title});loadPage(w,app.page);return w}
-  var fn={finder:openWork,launchpad:openLP,settings:function(){window.TR&&TR.extras&&TR.extras.openSettings&&TR.extras.openSettings()},cycles:openCycles,arena:openArena,brave:openBrave,music:openMusic,paint:openPaint,brick:openBrick,meme:openMeme,littleriver:openLR,terminal:openTerminal,trash:openTrash,about:openAbout,contact:function(){openPage('contact')},tools:function(){openPage('tools')},work:openWork}[key];
+  var fn={finder:openWork,launchpad:openLP,settings:function(){window.TR&&TR.extras&&TR.extras.openSettings&&TR.extras.openSettings()},cycles:openCycles,arena:openArena,brave:openBrave,music:openMusic,paint:openPaint,brick:openBrick,meme:openMeme,littleriver:openLR,mk7:openMK7,terminal:openTerminal,trash:openTrash,about:openAbout,contact:function(){openPage('contact')},tools:function(){openPage('tools')},work:openWork}[key];
   if(fn)return fn();
   if(REG[key])return REG[key].open();
 }
@@ -502,6 +504,9 @@ function lrPane(name){
 /* Little River opens on its project page like every other project (Tommy: "make it like the other
    projects, that it describes what it does"). The command-centre look-alike is one button away on it. */
 function openLR(){var w=createWindow('littleriver','Little River',{w:780,h:600,dockKey:'littleriver',appName:'Little River'});loadPage(w,'/work/little-river/');return w}
+/* TCAT MK7, the car page: it has its own dark look, so it opens whole in a frame rather than as page text */
+function mk7Frame(){return '<iframe src="/mk7/" title="TCAT MK7" style="display:block;width:100%;height:100%;border:0;background:#0d0e10"></iframe>'}
+function openMK7(){var w=createWindow('mk7','TCAT MK7',{w:900,h:680,dockKey:'mk7',appName:'TCAT MK7'});if(!w.body.querySelector('iframe')){w.body.style.overflow='hidden';w.body.innerHTML=mk7Frame()}return w}
 function showLRSnapshot(body){
   var saved=body.innerHTML,savedScroll=body.scrollTop;
   body.innerHTML='<div class="browser-toolbar"><button class="btn btn-secondary sm" data-back>← Back to Little River</button><span class="url">Command centre, frozen snapshot</span></div><div class="lr-snap-host"></div>';
@@ -634,6 +639,7 @@ function openSheet(key){
   if(key==='music')return void(sheetBody.innerHTML=musicHTML());
   if(key==='terminal'){sheetBody.innerHTML=termHTML();return wireTerm(sheetBody)}
   if(key==='trash'){sheetBody.innerHTML=trashHTML();sheetBody.querySelectorAll('[data-open]').forEach(function(b){b.addEventListener('click',function(){openApp(b.dataset.open)})});return}
+  if(key==='mk7'){sheetTitle.textContent='TCAT MK7';sheetBody.innerHTML=mk7Frame();sheetBody.firstChild.style.height='100%';return}
   if(key==='littleriver'){sheetTitle.textContent='Little River';return void loadPage(sheetBody,'/work/little-river/',{keepTitle:true})}
   if(REG[key]){sheetTitle.textContent=REG[key].title;return REG[key].sheet(sheetBody)}
   if(key==='brave'){sheetBody.innerHTML='<div class="browser">'+braveStart()+'</div>';sheetBody.querySelectorAll('.dial').forEach(function(b){b.addEventListener('click',function(){var a=appByKey(b.dataset.key);window.open(a.live,'_blank','noopener')})});return}
@@ -647,7 +653,7 @@ function lpItems(){
   return APPS.map(function(a){return{key:a.key,title:a.short||a.title,icon:a.icon,fit:a.fit,art:a.art,init:a.init}})
    .concat(EXTRA.map(function(x){return{key:x.key,title:x.title,art:x.art}}))
    .concat([{key:'stickies',title:'Stickies',art:'stickies'}])
-   .concat(DOCK.filter(function(d){return ['brave','music','paint','guestbook','littleriver','terminal','trash'].indexOf(d.key)>-1}).map(function(d){return{key:d.key,title:d.label,icon:d.icon,fit:d.fit,art:d.art,init:d.init}}))
+   .concat(DOCK.filter(function(d){return ['brave','music','paint','guestbook','littleriver','mk7','terminal','trash'].indexOf(d.key)>-1}).map(function(d){return{key:d.key,title:d.label,icon:d.icon,fit:d.fit,art:d.art,init:d.init}}))
    .concat(Object.keys(PAGES).filter(function(k){return !PAGES[k].hidden}).map(function(k){return{key:'page:'+k,title:PAGES[k].title,icon:PAGES[k].icon,fit:PAGES[k].fit,art:PAGES[k].art}}));
 }
 function renderLP(q){
