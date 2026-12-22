@@ -8,6 +8,7 @@ if(window.__trShell) return; window.__trShell = true;
 /* fit: 'cover' = the art is a finished full-bleed icon; 'contain' = art sits on a white plate (transparent logos, badges). */
 var APPS=[
  {key:'canary',title:'Canary',category:'tool',icon:'/assets/icons/canary.png',fit:'cover',init:'C',page:'/work/canary/',live:'https://tommyroldan.com/canary/',embed:true,shot:'/assets/live/canary-1440.jpg'},
+ {key:'mytrip',title:'MyTripPlanner',short:'MyTrip',category:'apps',icon:'/assets/icons/mytrip.png',fit:'cover',init:'M',page:'/work/mytrip/',live:'https://tommyroldan.com/mytrip/',embed:true,shot:'/assets/live/mytrip-1440.jpg'},
  {key:'airdj',title:'AirDJ',category:'apps',art:'airdj',init:'A',page:'/work/airdj/',live:'https://airdj.vercel.app',embed:false,shot:'/assets/live/airdj/01-home.jpg'},
  {key:'hercules',title:'Hercules Network',short:'Hercules',category:'apps',art:'hercules',init:'H',page:'/work/hercules/',live:'https://sendhercules.com',embed:false,shot:'/assets/live/hercules/site-home.jpg'},
  {key:'rehabpro',title:'Rehab Pro',category:'apps',icon:'/assets/icons/rehabpro.png',fit:'cover',init:'R',page:'/work/rehabpro/',live:'https://tommyroldan.com/rehabpro/',embed:true,shot:'/assets/live/rehabpro-1440.jpg'},
