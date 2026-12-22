@@ -347,12 +347,17 @@ function wire(host){
     if(/^\//.test(href)&&!a.target){e.preventDefault();if(host.el)loadPage(host,href);else loadPage(body,href);return}
   });
 }
+/* MyTrip sends people to booking sites, which refuse to load in a tab that inherits the sandbox */
+function embedSandbox(url){
+  var mine=/^(https:\/\/tommyroldan\.com)?\/mytrip(\/|$)/.test(url);
+  return 'allow-scripts allow-same-origin allow-popups allow-forms allow-downloads'+(mine?' allow-popups-to-escape-sandbox':'');
+}
 function embedInto(host,url,shot,canEmbed){
   var body=host.body;
   var back='<button class="btn btn-secondary sm" data-back>← Back to the case</button>';
   var nt='<a class="btn btn-secondary sm" href="'+esc(url)+'" target="_blank" rel="noopener">Open in a new tab ↗</a>';
   var toolbar='<div class="browser-toolbar">'+back+'<span class="url">'+esc(url.replace(/^https?:\/\//,''))+'</span>'+nt+'</div>';
-  var frame=canEmbed?'<div class="browser-frame-wrap"><iframe src="'+esc(url)+'" loading="lazy" referrerpolicy="no-referrer-when-downgrade" sandbox="allow-scripts allow-same-origin allow-popups allow-forms allow-downloads" title="'+esc(url)+'"></iframe></div>'
+  var frame=canEmbed?'<div class="browser-frame-wrap"><iframe src="'+esc(url)+'" loading="lazy" referrerpolicy="no-referrer-when-downgrade" sandbox="'+embedSandbox(url)+'" title="'+esc(url)+'"></iframe></div>'
     :'<div class="browser-frame-wrap"><div class="embed-fallback">'+(shot?'<img src="'+esc(shot)+'" alt="Screenshot of '+esc(url)+'">':'')+'<p>This site doesn\'t allow embedding. It opens in a new tab.</p><a class="btn btn-primary" href="'+esc(url)+'" target="_blank" rel="noopener">Open '+esc(url.replace(/^https?:\/\//,'').replace(/\/$/,''))+' ↗</a></div></div>';
   var saved=body.innerHTML,savedScroll=body.scrollTop;
   body.innerHTML='<div class="browser">'+toolbar+frame+'</div>';
@@ -447,7 +452,7 @@ function openBrave(){
   function show(app){
     var tb='<div class="browser-toolbar"><button class="btn btn-secondary sm" data-home>⌂</button><span class="url">'+esc(app?app.live.replace(/^https?:\/\//,''):'start')+'</span>'+(app?'<a class="btn btn-secondary sm" href="'+esc(app.live)+'" target="_blank" rel="noopener">Open in a new tab ↗</a>':'')+'</div>';
     var bar='<div class="bookmarks">'+APPS.filter(function(a){return a.live}).map(function(a){return '<button class="bm" data-key="'+a.key+'" title="'+esc(a.title)+'">'+sqHTML(a,'xs')+'<span>'+esc(label(a))+'</span></button>'}).join('')+'</div>';
-    var content=!app?braveStart():(app.embed?'<div class="browser-frame-wrap"><iframe src="'+esc(app.live)+'" loading="lazy" sandbox="allow-scripts allow-same-origin allow-popups allow-forms allow-downloads" title="'+esc(app.title)+'"></iframe></div>':'<div class="browser-frame-wrap"><div class="embed-fallback"><img src="'+esc(app.shot)+'" alt="Screenshot of '+esc(app.title)+'"><p>'+esc(app.live.replace(/^https?:\/\//,''))+' doesn\'t allow embedding. It opens in a new tab.</p><a class="btn btn-primary" href="'+esc(app.live)+'" target="_blank" rel="noopener">Open ↗</a></div></div>');
+    var content=!app?braveStart():(app.embed?'<div class="browser-frame-wrap"><iframe src="'+esc(app.live)+'" loading="lazy" sandbox="'+embedSandbox(app.live)+'" title="'+esc(app.title)+'"></iframe></div>':'<div class="browser-frame-wrap"><div class="embed-fallback"><img src="'+esc(app.shot)+'" alt="Screenshot of '+esc(app.title)+'"><p>'+esc(app.live.replace(/^https?:\/\//,''))+' doesn\'t allow embedding. It opens in a new tab.</p><a class="btn btn-primary" href="'+esc(app.live)+'" target="_blank" rel="noopener">Open ↗</a></div></div>');
     body.innerHTML='<div class="browser">'+tb+bar+content+'</div>';
     body.querySelector('[data-home]').addEventListener('click',function(){show(null)});
     body.querySelectorAll('.bm,.dial').forEach(function(b){b.addEventListener('click',function(){show(appByKey(b.dataset.key))})});
