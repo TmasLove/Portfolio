@@ -105,7 +105,7 @@ var DOCK=[
  {key:'paint',label:'Paint',art:'paint'},
  {key:'guestbook',label:'Guestbook',art:'guestbook'},
  {key:'littleriver',label:'Little River',icon:'/assets/icons/dock-littleriver.png',fit:'cover',init:'L'},
- {key:'mk7',label:'TCAT MK7',icon:'/assets/icons/dock-mk7.png',fit:'cover',init:'T'},
+ {key:'mk7',label:'TCAT MK7',icon:'/assets/icons/dock-mk7-khaki.png',fit:'cover',init:'T'},
  {key:'terminal',label:'Terminal',art:'terminal'},
  {key:'trash',label:'Trash',icon:'/assets/icons/dock-trash.png',fit:'plain',init:'T'}
 ];
